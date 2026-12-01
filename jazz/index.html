@@ -235,7 +235,7 @@ const HEAD_G=(()=>{const prof=[[0,-.125],[.05,-.12],[.078,-.075],[.09,-.01],[.09
 const faceCache={};
 function faceTex(src,skin){const key=src.length+':'+src.slice(-40)+skin;if(faceCache[key])return faceCache[key];const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
   g.fillStyle='#'+new THREE.Color(skin).getHexString();g.fillRect(0,0,256,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
-  const im=new Image();im.onload=()=>{const o=document.createElement('canvas');o.width=200;o.height=196;const q=o.getContext('2d');q.drawImage(im,0,0,200,196);q.globalCompositeOperation='destination-in';q.filter='blur(9px)';q.beginPath();q.ellipse(100,104,84,88,0,0,7);q.fill();g.drawImage(o,28,44);t.needsUpdate=true;};im.src=src;return faceCache[key]=t;}
+  const im=new Image();im.onload=()=>{const o=document.createElement('canvas');o.width=256;o.height=256;const q=o.getContext('2d');q.drawImage(im,-8,40,272,228);q.globalCompositeOperation='destination-in';q.filter='blur(5px)';q.beginPath();q.roundRect(4,4,248,248,26);q.fill();g.drawImage(o,0,0);t.needsUpdate=true;};im.src=src;return faceCache[key]=t;}
 const nz=(g,w,h,n,a)=>{for(let i=0;i<n;i++){g.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*a})`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}};
 // clothing textures (front panel + plain sides/sleeves)
 function topTex(o){const base=(g,w,h)=>{if(o.pat){g.fillStyle=g.createPattern(o.pat.image,'repeat');}else g.fillStyle=o.base;g.fillRect(0,0,w,h);
