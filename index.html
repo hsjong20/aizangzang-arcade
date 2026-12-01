@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>aizangzang 오락실</title><meta name="description" content="aizangzang 오락실 - 반갈죽, 출근길 지옥철, 2차는 재즈바, 야차 파이트, 선배 집 탈출. 폰에서도 바로 플레이."></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic:wght@400;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Layout: single centered column (link-in-bio), cartridge cards stacked; deliberate dark arcade look, one theme */
+:root{
+  --bg:#12101a; --panel:#1d1a28; --edge:#000; --ink:#f4eee0; --muted:#a59fb4; --hot:#ff8a2a; --pink:#ff5a8a; --mint:#7fe0a6;
+  --display:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --pixel:"Press Start 2P","Courier New",monospace;
+  color-scheme:dark;
+}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);
+  background-image:radial-gradient(circle at 50% -10%,rgba(255,90,138,.18),transparent 55%),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px)}
+.wrap{max-width:480px;margin:0 auto;padding-block:36px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+header{text-align:center;display:grid;gap:10px;justify-items:center}
+.coin{font-family:var(--pixel);font-size:10px;letter-spacing:.12em;color:var(--hot);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(40px,12vw,56px);line-height:.95;text-wrap:balance;
+  text-shadow:3px 3px 0 var(--pink),6px 6px 0 #000}
+.handle{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-size:18px;color:var(--ink);text-decoration:none;
+  background:var(--panel);border:2px solid var(--edge);box-shadow:3px 3px 0 #000;padding:6px 14px}
+.handle:hover,.handle:focus-visible{background:var(--pink);color:#111;outline:none}
+.tagline{margin:0;color:var(--muted);font-size:14px;line-height:1.6;max-width:36ch}
+.cart{display:block;text-decoration:none;color:inherit;background:var(--panel);border:3px solid var(--edge);box-shadow:5px 5px 0 #000;transition:transform .12s,box-shadow .12s}
+.cart:hover,.cart:focus-visible{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #000;outline:none}
+.cart:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.label{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;font-family:var(--pixel);font-size:9px;letter-spacing:.08em;color:#111}
+.shot{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-top:3px solid #000;border-bottom:3px solid #000;image-rendering:pixelated;max-width:100%}
+.info{padding:12px 14px 14px;display:grid;gap:6px}
+.info h2{margin:0;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
+.info p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{font-family:var(--display);font-size:12px;padding:2px 8px;border:2px solid #000;background:#2a2638;color:var(--ink)}
+.play{justify-self:start;margin-top:6px;font-family:var(--display);font-size:17px;padding:7px 16px;border:2px solid #000;box-shadow:3px 3px 0 #000;color:#111}
+.c1 .label,.c1 .play{background:var(--hot)}
+.c2 .label,.c2 .play{background:var(--mint)}
+.c3 .label,.c3 .play{background:var(--pink)}
+.c4 .label,.c4 .play{background:#ff3b4f;color:#fff}
+.c5 .label,.c5 .play{background:#b07aff;color:#111}
+.c6 .label,.c6 .play{background:#3ad0ff;color:#111}
+.c7 .label,.c7 .play{background:#e8242c;color:#fff}
+.new{display:inline-block;font-family:var(--pixel);font-size:8px;background:#fff;color:#111;padding:3px 5px;margin-left:6px;vertical-align:2px}
+footer{text-align:center;display:grid;gap:8px;color:var(--muted);font-size:13px;line-height:1.7}
+.mail{-webkit-user-select:text;user-select:text;color:var(--ink);font-weight:700}
+.copy{font-family:var(--display);font-size:13px;border:2px solid #000;background:var(--panel);color:var(--ink);padding:3px 10px;cursor:pointer;margin-left:6px}
+.copy:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.coin{animation:none}.cart{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="coin">INSERT COIN</div>
+    <h1>aizangzang<br>오락실</h1>
+    <a class="handle" href="https://www.instagram.com/aizangzang/" target="_blank" rel="noopener">Instagram @aizangzang</a>
+    <p class="tagline">릴스로 올리던 그 캐릭터들, 직접 플레이해 보세요. 폰에서도 바로 돼요.</p>
+  </header>
+
+  <a class="cart c7" href="hanzuk/">
+    <div class="label"><span>STAGE 06 <span class="new">NEW</span></span><span>3D · 오픈월드</span></div>
+    <img class="shot" src="t_hanzuk.jpg" alt="반갈죽 게임 화면: 반으로 갈라져 양쪽으로 넘어가는 건물" width="640" height="360">
+    <div class="info">
+      <h2>반갈죽</h2>
+      <p>거리를 걷다 눈에 들어오면 가리키고 한마디. "반으로 갈라져서 죽어." 그러면 정말 반으로 갈라진다. 밑도 끝도 없이.</p>
+      <div class="meta"><span class="chip">GTA 감성</span><span class="chip">재난 단계</span><span class="chip">콤보 기록</span></div>
+      <span class="play">플레이 ▶</span>
+    </div>
+  </a>
+
+  <a class="cart c6" href="subway/">
+    <div class="label"><span>STAGE 05 <span class="new">NEW</span></span><span>3D · 눈치 게임</span></div>
+    <img class="shot" src="t_subway.jpg" alt="출근길 지옥철 게임 화면: 승객으로 꽉 찬 지하철 객차" width="640" height="360">
+    <div class="info">
+      <h2>출근길 지옥철</h2>
+      <p>만석 지하철, 곧 일어날 것 같은 사람 앞에 서서 버텨라. 자리가 나는 순간 아줌마와 청년이 동시에 달려든다. 자르반, 방구 살포, 잡상인까지 지하철 빌런 총출동.</p>
+      <div class="meta"><span class="chip">7·2·9호선</span><span class="chip">자리 쟁탈전</span><span class="chip">빌런 이벤트</span></div>
+      <span class="play">플레이 ▶</span>
+    </div>
+  </a>
+
+  <a class="cart c5" href="jazz/">
+    <div class="label"><span>STAGE 04</span><span>3D · 레이싱 + 리듬</span></div>
+    <img class="shot" src="t_bike.jpg" alt="2차는 재즈바 게임 화면: 자전거 위 두 사람과 재즈바 관객" width="640" height="360">
+    <div class="info">
+      <h2>2차는 재즈바</h2>
+      <p>회식 끝, 안경 선배가 1인용 자전거에 날 태웠다. 게이트마다 무릎 위, 목마, 핸들 위로 자세가 바뀌고, 소주병과 뿅망치를 피해 공연 전에 재즈바 무지개에 도착하면 1인칭 색소폰 무대가 기다린다.</p>
+      <div class="meta"><span class="chip">래그돌 슬랩스틱</span><span class="chip">1인칭 색소폰</span><span class="chip">기록 경쟁</span></div>
+      <span class="play">플레이 ▶</span>
+    </div>
+  </a>
+
+  <a class="cart c4" href="yacha/">
+    <div class="label"><span>STAGE 03</span><span>3D · 스토리 격투</span></div>
+    <img class="shot" src="t_yacha.jpg" alt="야차 파이트 등장인물들" width="640" height="360">
+    <div class="info">
+      <h2>야차 파이트</h2>
+      <p>00:47, 막차가 끊겼다. 택시비 38,000원을 벌려고 홍대 골목 타이어 야차에 발을 넣는다. 오타쿠부터 야차왕 불도저 강까지 7명, 선택지에 따라 엔딩이 9개.</p>
+      <div class="meta"><span class="chip">1인칭 복싱</span><span class="chip">미연시 선택지</span><span class="chip">멀티 엔딩</span></div>
+      <span class="play">플레이 ▶</span>
+    </div>
+  </a>
+
+  <a class="cart c1" href="house/">
+    <div class="label"><span>STAGE 01</span><span>3D · 방탈출</span></div>
+    <img class="shot" src="t_house.jpg" alt="선배 집 탈출 게임 화면" width="640" height="360">
+    <div class="info">
+      <h2>선배 집 탈출</h2>
+      <p>회식 다음 날 새벽, 눈떠 보니 안경 선배네 집. 휴대폰, 겉옷, 지갑을 챙기고 도어락 비밀번호를 알아내서 몰래 빠져나가세요.</p>
+      <div class="meta"><span class="chip">GTA3 감성</span><span class="chip">약 5분</span><span class="chip">기록 경쟁</span></div>
+      <span class="play">플레이 ▶</span>
+    </div>
+  </a>
+
+  <footer>
+    <div>문의 <span class="mail" id="mail">hsjong20@naver.com</span><button class="copy" id="copy" type="button">복사</button></div>
+    <div>새 게임은 인스타 릴스로 먼저 공개돼요.</div>
+  </footer>
+</div>
+<script>
+document.getElementById('copy').addEventListener('click',e=>{const b=e.currentTarget,t=document.getElementById('mail').textContent;
+  const done=()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1500);};
+  try{navigator.clipboard.writeText(t).then(done,()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);});}
+  catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);}});
+</script>
+
+</body></html>
