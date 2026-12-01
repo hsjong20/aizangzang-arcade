@@ -22,8 +22,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#111;color:var(--ink);
 #lock::before,#lock::after{content:"";position:absolute;background:var(--red)}#lock::before{left:24px;top:-12px;width:3px;height:74px}#lock::after{top:24px;left:-12px;height:3px;width:74px}
 #lock.on{opacity:.95;animation:lk 1s ease-in-out infinite}@keyframes lk{50%{transform:scale(1.12)}}
 #lockT{position:absolute;left:50%;top:64px;transform:translateX(-50%);white-space:nowrap;background:var(--red);color:#fff;font-weight:900;font-size:13px;padding:2px 8px;border:2px solid #000;box-shadow:2px 2px 0 #000}
-#bub{left:0;top:0;transform:translate(-10%,-100%);background:#fff;color:#000;border:4px solid #000;border-radius:50%;padding:16px 22px;font-family:var(--display);font-size:22px;line-height:1.15;text-align:center;opacity:0;white-space:nowrap}
+#bub{left:0;top:0;transform:none;background:#fff;color:#000;border:4px solid #000;border-radius:50%;padding:16px 22px;font-family:var(--display);font-size:22px;line-height:1.15;text-align:center;opacity:0;white-space:nowrap}
 #bub.on{opacity:1}
+@media (max-width:560px){#bub{font-size:17px;padding:12px 16px;border-width:3px}}
 #preach{left:0;top:0;transform:translate(-50%,-100%);background:#fff;color:#111;border:3px solid #d01818;border-radius:14px;padding:5px 10px;font-weight:900;font-size:15px;white-space:nowrap;box-shadow:3px 3px 0 #000;opacity:0;transition:opacity .15s;pointer-events:none}
 #scream{left:0;top:0;transform:translate(-50%,-100%);font-family:var(--display);font-size:20px;color:#fff;text-shadow:2px 2px 0 #000;opacity:0;transition:opacity .2s}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
@@ -602,6 +603,15 @@ function resetWanted(){Object.assign(W,{heat:0,stars:0,calm:0,hp:100,hurtT:9,dea
   player.root.rotation.x=0;player.root.position.y=0;player.mixer.timeScale=1;$('ovDead').hidden=true;hudW();}
 /* ---------- loop ---------- */
 let last=performance.now();const pv=V();
+function scr(p){pv.copy(p);pv.project(cam);return {x:(pv.x+1)/2*innerWidth,y:(1-pv.y)/2*innerHeight,ok:pv.z<1};}
+function placeBub(){const e=$('bub');const w=e.offsetWidth,h=e.offsetHeight,W_=innerWidth,H_=innerHeight;const ph=scr(headPos(player).add(V(0,.3,0)));
+  let tb=null;const T=G.busy&&G.busy.T;if(T){const top=scr(aimOf(T).add(V(0,T.kind?.6:.35,0))),bot=scr((T.kind==='bld'||T.kind==='sun'||T.kind==='heli')?aimOf(T):V(T.pos.x,0,T.pos.z));
+    if(top.ok&&bot.ok){const hh=Math.max(40,bot.y-top.y);const hw=Math.max(55,hh*(T.kind?.6:.32));tb={x0:Math.min(top.x,bot.x)-hw,x1:Math.max(top.x,bot.x)+hw,y0:top.y-25,y1:bot.y+10};}}
+  const m=10,topSafe=70,botSafe=150;const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const cands=[[ph.x+12,ph.y-h-8],[ph.x-w-12,ph.y-h-8],[ph.x+16,ph.y-h*.4],[ph.x-w-16,ph.y-h*.4],[ph.x-w/2,ph.y-h-20],[ph.x-w/2,ph.y+30],[m,topSafe],[W_-w-m,topSafe]];
+  let best=null,bs=1e18;cands.forEach(([x,y],i)=>{x=cl(x,m,W_-w-m);y=cl(y,topSafe,H_-h-botSafe);let ov=0;if(tb){const ox=Math.max(0,Math.min(x+w,tb.x1)-Math.max(x,tb.x0)),oy=Math.max(0,Math.min(y+h,tb.y1)-Math.max(y,tb.y0));ov=ox*oy;}
+    const d=Math.hypot(x+w/2-ph.x,y+h/2-ph.y);const sc=ov*50+d+i*4;if(sc<bs){bs=sc;best=[x,y];}});
+  e.style.left=best[0]+'px';e.style.top=best[1]+'px';}
 function proj(p,el,dy=0){pv.copy(p);pv.project(cam);if(pv.z>1){el.style.opacity=0;return false;}el.style.left=(pv.x+1)/2*innerWidth+'px';el.style.top=((1-pv.y)/2*innerHeight+dy)+'px';return true;}
 function loop(now){const rdt=Math.min(.05,(now-last)/1000)*(window.__ts||1);last=now;
   if(MODELS&&!paused){const dt=rdt*G.slow;G.time+=rdt;
@@ -629,7 +639,7 @@ function loop(now){const rdt=Math.min(.05,(now-last)/1000)*(window.__ts||1);last
     updRing();
     const lk=$('lock');if(mode==='play'&&target&&target.alive&&!G.busy){lk.classList.add('on');const lt=lockName(target);if(lk._t!==lt){lk._t=lt;$('lockT').textContent=lt;}proj(headPos(target).add(V(0,-.25,0)),lk);}else lk.classList.remove('on');
     $('cutBtn').disabled=!(target&&!G.busy);
-    if($('bub').classList.contains('on'))proj(headPos(player).add(V(0,.35,0)),$('bub'));
+    if($('bub').classList.contains('on'))placeBub();
     {const pr=PEOPLE.find(P=>P.role==='preach');const e=$('preach');if(pr&&pr.alive&&pr.sayT>0&&pr.state!=='flee'){pr.sayT-=rdt;e.style.opacity=proj(headPos(pr).add(V(0,.42,0)),e)?1:0;}else e.style.opacity=0;}
     UNITP.forEach(P=>{if(P.yellT>0){P.yellT-=rdt;if(scrT<=0){const e=$('scream');e.textContent=P.yell;e.style.opacity=1;e._p=P;scrT=1.2;}}});
     if(scrT>0){scrT-=rdt;const e=$('scream');if(e._p&&e._p.alive)proj(headPos(e._p).add(V(0,.3,0)),e);if(scrT<=0)e.style.opacity=0;}
