@@ -20,7 +20,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#111;color:var(--ink);
 @media (pointer:coarse){#lock{width:70px;height:70px;margin:-35px 0 0 -35px;border-width:4px}}
 #lock{border:3px solid var(--red);border-radius:50%;opacity:0;transition:opacity .12s;box-shadow:0 0 0 2px #000}
 #lock::before,#lock::after{content:"";position:absolute;background:var(--red)}#lock::before{left:24px;top:-12px;width:3px;height:74px}#lock::after{top:24px;left:-12px;height:3px;width:74px}
-#lock.on{opacity:.95;animation:lk 1s ease-in-out infinite}@keyframes lk{50%{transform:scale(1.12)}}
+#lock.on{opacity:.95;animation:lk 1s ease-in-out infinite}
+#lock,#lock.on{display:none!important}@keyframes lk{50%{transform:scale(1.12)}}
 #lockT{position:absolute;left:50%;top:64px;transform:translateX(-50%);white-space:nowrap;background:var(--red);color:#fff;font-weight:900;font-size:13px;padding:2px 8px;border:2px solid #000;box-shadow:2px 2px 0 #000}
 #bub{left:0;top:0;transform:none;background:#fff;color:#000;border:4px solid #000;border-radius:50%;padding:16px 22px;font-family:var(--display);font-size:22px;line-height:1.15;text-align:center;opacity:0;white-space:nowrap}
 #bub.on{opacity:1}
