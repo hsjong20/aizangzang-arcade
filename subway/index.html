@@ -27,6 +27,17 @@ html,body{height:100%;margin:0;overflow:hidden;background:#101512;color:var(--in
 #evb{left:50%;transform:translateX(-50%);top:20%;font-family:var(--display);font-size:clamp(20px,5.5vw,34px);color:#fff;background:#d8202a;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:6px 16px;white-space:nowrap;opacity:0;transition:opacity .2s;z-index:5}#evb.on{opacity:1;animation:shake .35s 3}
 @keyframes shake{25%{transform:translateX(-52%) rotate(-2deg)}75%{transform:translateX(-48%) rotate(2deg)}}
 #fx{position:fixed;inset:0;pointer-events:none;transition:background .6s,box-shadow .6s}#fx.gas{background:radial-gradient(circle,rgba(154,205,50,.0) 30%,rgba(120,180,30,.45));}#fx.packed{box-shadow:inset 0 0 120px 60px rgba(0,0,0,.65)}
+#lyn{left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px));display:grid;gap:7px;justify-items:center;z-index:5}
+#lynT{font-family:var(--display);font-size:clamp(22px,6vw,34px);color:#fff;background:#d8202a;border:3px solid #000;box-shadow:4px 4px 0 #000;padding:4px 14px;white-space:nowrap}
+#lynBar{width:min(340px,82vw);height:20px;border:3px solid #000;background:#3a1010;box-shadow:3px 3px 0 #000}#lynBar i{display:block;height:100%;width:60%;background:linear-gradient(90deg,#ff4a3a,#ffd04a);transition:width .08s}
+#lynS{font-weight:900;font-size:13px;color:#fff;text-shadow:1px 1px 0 #000}
+#lynBtn{pointer-events:auto;font-family:var(--display);font-size:clamp(24px,7vw,34px);padding:16px 34px;border:4px solid #000;background:#ffd04a;color:#111;box-shadow:5px 5px 0 #000;cursor:pointer;touch-action:manipulation}
+#lynBtn:active,#lynBtn.hit{transform:translate(3px,3px) scale(.96);box-shadow:2px 2px 0 #000}
+#lynFeed{right:max(10px,env(safe-area-inset-right,0px));top:calc(70px + env(safe-area-inset-top,0px));width:min(250px,58vw);display:grid;gap:5px;z-index:5}
+#lynFeed .vw{font-weight:900;font-size:14px;background:#d8202a;color:#fff;border:2px solid #000;padding:3px 8px}
+#lynFeed .c{background:#fff;color:#111;border:2px solid #000;padding:4px 8px;font-size:13px;font-weight:800;box-shadow:2px 2px 0 #000;animation:lin .25s ease-out}
+@keyframes lin{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+#lynFlash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}#lynFlash.on{animation:fl .22s ease-out}@keyframes fl{0%{opacity:.85}100%{opacity:0}}
 #toast{left:50%;transform:translateX(-50%);top:30%;font-family:var(--display);font-size:clamp(28px,8vw,56px);color:#fff;text-shadow:3px 3px 0 var(--line2),6px 6px 0 #000;opacity:0;transition:opacity .2s;text-align:center;white-space:nowrap}
 #toast.on{opacity:1}
 #say{left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));font-weight:800;font-size:15px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:4px;opacity:0;transition:opacity .25s;max-width:calc(100vw - 32px);text-align:center}
@@ -80,6 +91,7 @@ body:not([data-mode="play"]) .play-only{display:none!important}
   <div class="chip">다리 체력<div id="legs"><i style="width:100%"></i></div></div>
 </div>
 <button id="pauseBtn" class="play-only" type="button">❚❚ 멈춤</button>
+<div class="hud" id="lyn" hidden><div id="lynT">-</div><div id="lynBar"><i id="lynI"></i></div><div id="lynS">버티기 게이지</div><button id="lynBtn" type="button">버티기!! (연타)</button></div><div class="hud" id="lynFeed" hidden></div><div id="lynFlash"></div>
 <div id="fx"></div><div class="hud" id="evb"></div><div class="hud" id="toast"></div>
 <div class="hud" id="say"></div>
 <div id="tags"></div>
@@ -227,7 +239,7 @@ function act(P,key,{fade=.3,once=false,ts=1,rand=false}={}){const clipName=ANIMS
   a.enabled=true;a.setEffectiveWeight(1);a.play();if(P.cur&&P.cur!==a)P.cur.crossFadeTo(a,fade,false);P.cur=a;return a;}
 const clipDur=(P,key)=>CLIPS[ANIMS[P.g][key]].duration;
 const LU={acc:0,prev:0,jolt:0,ph:'',bumpT:3,bump:0,lean:0};const ZAX=new THREE.Vector3(0,0,1);
-function place(P){P.root.position.copy(P.pos);P.root.rotation.set(0,P.yaw,0);if(mode!=='play')return;
+function place(P){P.root.position.copy(P.pos);if(P.lift)P.root.position.y+=P.lift;P.root.rotation.set(0,P.yaw,0);if(mode!=='play')return;
   const seatd=P.state==='seated'||P.state==='sitting'||P.state==='leaving'||(P.state==='net'&&Math.abs(P.pos.z)>1.0)||(P===player&&G.sat);
   const held=P===player?!!G.hold:P.avatar?P.netHold>=0:(P.state==='standing'&&!!P.hold)||(P.state==='net'&&!!P.hold);
   const f=seatd?.2:held?.4:(P.state==='walking'||P.state==='racing')?.6:1;if(!P.lr)P.lr=.7+Math.random()*.6;
@@ -387,7 +399,7 @@ function trySitFor(A){if(A.state!=='free')return;const nf=nearFree(A);const s=fr
 function bagFly(seat,a){const b=new THREE.Group();const m=new THREE.Mesh(new THREE.BoxGeometry(.32,.24,.12),std({color:0xb0302a,roughness:.5}));b.add(m);const h=new THREE.Mesh(new THREE.TorusGeometry(.09,.012,6,16,Math.PI),std({color:0x3a1a10}));h.position.y=.12;b.add(h);
   S.add(b);if(seat.bag)S.remove(seat.bag);seat.bag=b;BAGS.push({b,a,e:seat.sit.clone().add(V(0,.62,0)),t:0});sfx(500,200,.25,'triangle',.18);}
 /* ---------- setup round ---------- */
-function setupRound(){BAGS.forEach(b=>S.remove(b.b));BAGS.length=0;PEOPLE.forEach(P=>{P.root.visible=false;P.state='off2';P.seq=null;P.move=null;P.race=null;P.hold=null;P.tell=null;P.shove=null;P.fled=false;P.slide=null;P.pinned=false;P.vtag=P===PREG?'🤰':'';P.spreadOn=false;P.tag.style.opacity=0;});bpMesh.visible=false;SEATS.forEach(s=>{s.occ=null;s.free=false;s.claimBy=null;s.queue=null;if(s.bag){S.remove(s.bag);s.bag=null;}});
+function setupRound(){BAGS.forEach(b=>S.remove(b.b));BAGS.length=0;PEOPLE.forEach(P=>{P.root.visible=false;P.state='off2';P.seq=null;P.move=null;P.race=null;P.hold=null;P.tell=null;P.shove=null;P.fled=false;P.slide=null;P.pinned=false;P.lift=0;P.lynch=false;P.vtag=P===PREG?'🤰':'';P.spreadOn=false;P.tag.style.opacity=0;});bpMesh.visible=false;SEATS.forEach(s=>{s.occ=null;s.free=false;s.claimBy=null;s.queue=null;if(s.bag){S.remove(s.bag);s.bag=null;}});
   G.gas=null;gasGrp.visible=false;$('fx').className='';Object.assign(G,{ev:null,evBag:null,evCount:0,packed:false,crushUntil:0,doorHold:0,shoveCd:0,hold:null,stumble:null,queued:null,st:0,phase:'depart',t:0,speed:0,stood:0,legs:100,sat:false,yielded:0,time:0,ended:false,choice:false,out:false,doneSent:false,phone:null,spread:null,bp:null,shameKind:null,mySeat:null,hint:{}});
   $('msgBox').dataset.res='';AVATARS.forEach(A=>{A.net=null;A.netHold=-1;A.seat=null;A.shoveCd=0;});
   if(isClient()){clientSetup();return;}
@@ -502,7 +514,47 @@ function shameChoice(kind,seat,C){if(!G.sat||mode!=='play')return;const el=kind=
   showMsg(`<h2>${el?'…어르신이 바로 앞에 서셨다':'…임산부가 바로 앞에 섰다'}</h2><div class="line">${el?'👴 어르신: (지팡이를 짚고 깊은 한숨)':'🤰 임산부: (가방의 분홍 배지를 만지작…)'}</div><p>여긴 <b style="color:${el?'#ff9a4a':'#ff7fb6'}">${el?'노약자석':'임산부 배려석'}</b>. 어떻게 할까?</p>`,
     [['자리 양보하기','pri',()=>{hideMsg();mode='play';G.sat=false;G.shameKind=null;G.mySeat=null;G.yielded++;doStand(player,()=>{seat.occ=null;seat.claimBy=null;player.seat=null;player.state='free';act(player,'idle');seat.free=true;C.pinned=false;claimSeat(C,seat);
         say(el?'👴 어르신: "아이고 고마워요, 복 받을 거야."':'🤰 임산부: "정말 감사합니다…!"',2200);toast('양심 회복 +1',1200);});}],
-     ['끝까지 버티기','',()=>{hideMsg();mode='play';C.pinned=false;say('(눈을 질끈 감았다… 사방에서 찰칵 소리가 난다 📸)',2000);setTimeout(()=>{if(!G.ended)endGame('shame');},2000);}]]);}
+     ['끝까지 버티기','',()=>{hideMsg();mode='play';say('(눈을 질끈 감았다…)',1500);setTimeout(()=>{if(!G.ended&&G.sat)startLynch(kind,seat,C);},900);}]]);}
+/* ---------- 버티면 린치 이벤트 3종 ---------- */
+const LYN={granny:{name:'👵 할머니 군단 출동!!',gauge:'버티기 게이지',drain:22,n:4,pref:['elder','ajumma'],
+    L:['어디서 버릇없이!!','일어나 이놈아!!','요즘 젊은 것들은!!','우리 땐 말이야!!','가방 맛 좀 볼래?!','(핸드백 풀스윙)','(장바구니로 퍽!)']},
+  hiker:{name:'🥾 등산 아저씨 연합 출동!!',gauge:'엉덩이 무게',drain:26,n:3,pref:['hiker','office'],
+    L:['어이 젊은이, 일어나시지!','하나, 둘, 셋 하면 든다!','산에서 이랬으면 벌써 굴렀어!','영차!! 영차!!','(스틱으로 툭툭)','허리 조심해라~ 영차!!']},
+  sns:{name:'📸 실시간 박제 시작!!',gauge:'멘탈',drain:24,n:9,pref:null,
+    L:['ㅋㅋㅋ 박제 완료','노약자석 빌런 실화냐','이 사람 회사 아는 사람?','신상 털림: 출근러, 어제 점심 마라탕','자는 척 연기 대상감','어르신 서 계신 거 안 보이냐고','회사에 메일 보냄 ㅇㅇ','아 이거 우리 팀장님 아님?','지금 실검 1위 찍음','엄마한테 보여줌. 엄마가 혀 참','이어폰 줄 꼬인 것까지 다 보임 ㅋㅋ','댓글 1만 개 돌파']}};
+function startLynch(kind,seat,C){const type=pick(['granny','hiker','sns']);const D=LYN[type];C.pinned=true;
+  let cand=PEOPLE.filter(P=>!P.avatar&&!P.vip&&P!==C&&P.root.visible&&P.state==='standing'&&carOf(P.pos.x)===seat.car);
+  cand.sort((a,b)=>((D.pref&&D.pref.includes(b.role))-(D.pref&&D.pref.includes(a.role)))||a.pos.distanceTo(seat.front)-b.pos.distanceTo(seat.front));
+  const mob=cand.slice(0,D.n);if(type==='granny'&&C.role==='elder')mob.unshift(C);
+  G.lyn={type,t:0,gauge:62,done:false,mob,seat,C,kind,next:.5,views:0,feed:[]};
+  mob.forEach((P,i)=>{P.pinned=true;P.lynch=true;P.race=null;P.hold=null;P.fled=false;
+    if(type==='sns'){P.yaw=Math.atan2(player.pos.x-P.pos.x,player.pos.z-P.pos.z);P.spotYaw=P.yaw;act(P,'phone',{fade:.3});return;}
+    const k=Math.min(mob.length,4);const off=(i%4-(k-1)/2)*.36;const row=i<4?0:.32;const tgt=V(seat.x+off,0,seat.s*(FRONT_Z+.02)-seat.s*row);
+    P.lbase=tgt.clone();walkTo(P,tgt,1.6,()=>{standAt(P,tgt,faceBenchYaw(seat.s));P.hold=null;P.lbase=tgt.clone();},true);});
+  banner(D.name);speak(type==='granny'?'일어나 이놈아':type==='hiker'?'영차 영차':'찰칵');sfx(180,90,.5,'sawtooth',.14);
+  $('lynT').textContent=D.name;$('lynS').textContent=D.gauge+' — 연타해서 버텨라!';$('lyn').hidden=false;$('lynFeed').hidden=type!=='sns';$('lynFeed').innerHTML='';$('lynBtn').focus();}
+function lynTap(){const L=G.lyn;if(!L||L.done)return;L.gauge=Math.min(100,L.gauge+8.5);sfx(500+Math.random()*200,300,.05,'square',.06);const b=$('lynBtn');b.classList.add('hit');clearTimeout(lynTap.h);lynTap.h=setTimeout(()=>b.classList.remove('hit'),70);
+  if(Math.random()<.08)say(pick(['(자는 척…)','(이어폰 볼륨 MAX)','(눈 질끈)','(못 들은 척)','(폰만 본다)']),900);}
+function updLynch(dt){const L=G.lyn;if(!L||L.done)return;L.t+=dt;const D=LYN[L.type];L.gauge-=dt*(D.drain+L.t*2.6);$('lynI').style.width=clamp(L.gauge,0,100)+'%';
+  L.next-=dt;if(L.next<=0){L.next=L.type==='sns'?.45:.55+Math.random()*.4;const P=pick(L.mob.filter(m=>m.state==='standing'||L.type==='sns'))||null;
+    if(L.type==='granny'&&P&&P.state==='standing'){P.lunge=.3;sfx(160,60,.12,'square',.22);sfx(900,180,.06,'sawtooth',.1);LU.bump=.7;L.gauge-=4;if(Math.random()<.6)sayAt(null,`${P.R.name}: "${pick(D.L)}"`,1100);}
+    else if(L.type==='hiker'&&P){LU.bump=.5;sfx(120,80,.2,'triangle',.15);if(Math.random()<.6)sayAt(null,`${P.R.name}: "${pick(D.L)}"`,1100);}
+    else if(L.type==='sns'){const f=$('lynFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');sfx(3200,2400,.03,'square',.08);
+      L.views=Math.round(L.views*1.6+rnd(800,4000));let c=pick(D.L);for(let k=0;k<6&&L.feed.includes(c);k++)c=pick(D.L);L.feed.unshift(c);L.feed=L.feed.slice(0,5);
+      $('lynFeed').innerHTML=`<div class="vw">🔴 LIVE · 조회수 ${L.views.toLocaleString()}</div>`+L.feed.map(t=>`<div class="c">💬 ${t}</div>`).join('');}}
+  L.mob.forEach(P=>{if(P.lunge>0&&P.lbase&&P.state==='standing'){P.lunge-=dt;const k=Math.sin(clamp(1-P.lunge/.3,0,1)*Math.PI);P.pos.copy(P.lbase).add(V(0,0,-L.seat.s*.18*k));}});
+  if(L.type==='hiker')player.lift=clamp((70-L.gauge)/70,0,1)*.32+Math.abs(Math.sin(L.t*9))*.03;
+  if(L.gauge<=0)endLynch(false);else if(L.t>=7)endLynch(true);}
+function endLynch(won){const L=G.lyn;L.done=true;L.won=won;$('lyn').hidden=true;const seat=L.seat;
+  if(won){sayAt(null,L.type==='granny'?'할머니: "…독하다 독해."':L.type==='hiker'?'아저씨: "…허리 나갔다. 졌다 졌어."':'(조회수 500만 돌파… 그래도 안 일어났다)',1800);
+    L.mob.forEach(P=>{P.pinned=false;P.lunge=0;});setTimeout(()=>{$('lynFeed').hidden=true;if(!G.ended)endGame('lynch');},2000);return;}
+  player.lift=0;banner(L.type==='granny'?'응징 완료':L.type==='hiker'?'강제 하차':'멘탈 붕괴');sfx(300,60,.6,'sawtooth',.18);
+  const leave=()=>{seat.occ=null;seat.claimBy=null;player.seat=null;G.sat=false;seat.free=true;L.C.pinned=false;claimSeat(L.C,seat);};
+  if(L.type==='hiker'){player.state='lifted';let t=0;const from=player.pos.clone();const dx=Math.sign(seat.x-CARS[seat.car])||1;const door=V(CARS[seat.car]+dx*DOOR_X,0,seat.s*.9);leave();
+    const iv=setInterval(()=>{t+=.05;player.lift=.5+Math.sin(t*12)*.05;player.pos.lerpVectors(from,door,Math.min(1,t/1.8));if(t>=1.8){clearInterval(iv);}},50);
+    sayAt(null,'아저씨들: "하나 둘 셋!! 영차!!"',1800);}
+  else doStand(player,()=>{player.state='free';act(player,'idle');leave();if(L.type==='sns'){say('(얼굴을 가리고 도망쳤다…)',1600);}else sayAt(null,'할머니: "이제야 말이 좀 통하네."',1800);});
+  setTimeout(()=>{$('lynFeed').hidden=true;if(!G.ended)endGame('lynch');},2600);}
 function finishSoon(){setTimeout(()=>{if(G.sat&&!G.ended)endGame('sat');},1800);}
 /* ---------- end / flow ---------- */
 const BK=()=>'jiokcheol_best_'+lineId;function getBest(){try{return JSON.parse(localStorage.getItem(BK())||'null');}catch(e){return null;}}function setBest(v){try{localStorage.setItem(BK(),JSON.stringify(v));}catch(e){}}
@@ -513,18 +565,22 @@ function endGame(kind){if(G.ended)return;G.ended=true;mode='msg';speechSynthesis
     const grade=st<=1?['S','지하철 고인물','앉는 데 1정거장. 이 노선은 당신 거예요.']:st<=3?['A','눈치 9단','다리 체력 '+Math.round(G.legs)+'% 남기고 착석.']:st<=6?['B','평범한 출근러','오늘도 어찌어찌 앉았다.']:['C','다리가 후들후들','앉자마자 회사 도착 직전…'];
     html=`<div style="font-family:var(--display);font-size:64px;color:#ffd04a;text-shadow:3px 3px 0 #000;line-height:1">${grade[0]}</div><h2>${grade[1]}</h2><p>${LINE.name} · <b style="color:#fff">${STATIONS[G.st]}</b>에서 착석 · 서서 간 역 <b style="color:#ffd04a">${st}</b>${nb?' · 최고 기록!':''}${G.yielded?`<br>양보한 횟수 ${G.yielded}번 👴❤️`:''}</p><div class="line">${grade[2]}</div>`;}
   else if(kind==='shame'){const el=G.shameKind==='elder';html=`<div style="font-family:var(--display);font-size:64px;color:#ff5a5a;text-shadow:3px 3px 0 #000;line-height:1">F</div><h2>${el?'노약자석 빌런':'임산부석 빌런'}</h2><p>${LINE.name} · 앉긴 앉았다… 서서 간 역 ${G.stood} · <b style="color:#ff8a8a">기록 인정 불가</b></p><div class="line">${el?`다음 날 커뮤니티: "오늘 ${LINE.name} 노약자석에서 자는 척하던 사람 찾습니다"`:'익명 게시판: "분홍 자리 앉아서 끝까지 자는 척한 사람… 보고 있나?"'}</div>`;}
+  else if(kind==='lynch'){const L=G.lyn;const T={granny:[['보자기 응징','할머니 군단에게 핸드백으로 두들겨 맞고 결국 일어났다.','단톡방 "경로당 소식": 오늘 아침 버릇없는 청년 하나 교육함 👍'],['철판 빌런','핸드백 47대를 맞고도 끝까지 버텼다…','할머니 단톡방에 얼굴 사진 공유됨. 전국 경로당 수배 중.']],
+      hiker:[['강제 하차','등산 아저씨들에게 번쩍 들려 승강장에 내려졌다.','아저씨: "산이었으면 굴렀어. 지하철이라 다행인 줄 알아."'],['무게중심 장인','아저씨 셋이 들어도 엉덩이가 안 떨어졌다…','아저씨들 단체로 정형외과 행. 산악회 블랙리스트 등재.']],
+      sns:[['실시간 박제','멘탈이 버티지 못하고 얼굴을 가린 채 도망쳤다.',`조회수 ${(L.views||0).toLocaleString()} · 회사 단톡방에도 올라옴`],['디지털 철면피','조회수 500만… 그래도 안 일어났다.','베스트 댓글: "이 정도면 존경스럽다… 아니 아니다"']]}[L.type][L.won?1:0];
+    html=`<div style="font-family:var(--display);font-size:64px;color:#ff5a5a;text-shadow:3px 3px 0 #000;line-height:1">${L.won?'F−':'F'}</div><h2>${T[0]}</h2><p>${LINE.name} · ${G.shameKind==='elder'?'노약자석':'임산부 배려석'}에서 버티다… ${T[1]}<br><b style="color:#ff8a8a">기록 인정 불가</b></p><div class="line">${T[2]}</div>`;}
   else if(kind==='stand')html=`<h2>${STATIONS[GOAL]} 도착… 서서 왔다</h2><p>${GOAL}정거장 내내 서서 출근 성공(?)${G.yielded?`<br>대신 양보는 ${G.yielded}번 했다 👴❤️`:''}</p><div class="line">팀장님: "얼굴이 왜 그래? 아침부터 등산했어?"</div>`;
   else html=`<h2>다리가 풀렸다</h2><p>${STATIONS[G.st]}에서 주저앉아 버렸다. 서서 간 역 ${G.stood}</p><div class="line">옆 아줌마: "총각, 여기 앉아요… 아니 바닥 말고."</div>`;
   showMsg(html,[['다시 타기','pri',()=>{hideMsg();startGame();}],['타이틀로','',toTitle]]);}
 function showMsg(html,btns){$('msgBox').innerHTML=html+'<div class="menu" id="msgMenu"></div>';const m=$('msgMenu');btns.forEach(([t,c,f])=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(c)b.className=c;b.onclick=f;m.appendChild(b);});$('ovMsg').hidden=false;setTimeout(()=>m.querySelector('button').focus(),50);}
 function hideMsg(){$('ovMsg').hidden=true;}
-function startGame(){player=NET.on?AVATARS[NET.slot]:AVATARS[0];AVATARS.forEach(A=>{if(!NET.on)A.netOn=A.slot===0;A.root.visible=A.netOn;});$('netChip').hidden=!NET.on;if(NET.on)$('netChip').textContent=`👥 방 ${NET.code} · ${AVATARS.filter(A=>A.netOn).length}명`;$('ovTitle').hidden=true;hideMsg();mode='play';document.body.dataset.mode='play';ac();setupRound();toast(LINE.name+' · '+STATIONS[0]+' 출발',1400);say(lineId==='l9'?'지옥철이다… 곧 내릴 사람을 찾아 그 앞으로 비집고 가자.':'만석이다… 곧 내릴 사람을 찾아 그 앞에 서자.',3000);}
-function toTitle(){if(NET.on)leaveNet(false);$('ovLobby').hidden=true;$('pRe').hidden=false;hideMsg();$('ovPause').hidden=true;paused=false;mode='title';document.body.dataset.mode='title';$('ovTitle').hidden=false;showBest();try{speechSynthesis.cancel();}catch(e){}if(MODELS)setupRound();}
+function startGame(){G.lyn=null;$('lyn').hidden=true;$('lynFeed').hidden=true;if(player)player.lift=0;player=NET.on?AVATARS[NET.slot]:AVATARS[0];AVATARS.forEach(A=>{if(!NET.on)A.netOn=A.slot===0;A.root.visible=A.netOn;});$('netChip').hidden=!NET.on;if(NET.on)$('netChip').textContent=`👥 방 ${NET.code} · ${AVATARS.filter(A=>A.netOn).length}명`;$('ovTitle').hidden=true;hideMsg();mode='play';document.body.dataset.mode='play';ac();setupRound();toast(LINE.name+' · '+STATIONS[0]+' 출발',1400);say(lineId==='l9'?'지옥철이다… 곧 내릴 사람을 찾아 그 앞으로 비집고 가자.':'만석이다… 곧 내릴 사람을 찾아 그 앞에 서자.',3000);}
+function toTitle(){G.lyn=null;$('lyn').hidden=true;$('lynFeed').hidden=true;if(NET.on)leaveNet(false);$('ovLobby').hidden=true;$('pRe').hidden=false;hideMsg();$('ovPause').hidden=true;paused=false;mode='title';document.body.dataset.mode='title';$('ovTitle').hidden=false;showBest();try{speechSynthesis.cancel();}catch(e){}if(MODELS)setupRound();}
 function pause(){if(mode!=='play'||paused)return;if(NET.on){$('ovPause').hidden=false;$('pRe').hidden=true;$('pRes').focus();return;}paused=true;$('ovPause').hidden=false;if(AC)AC.suspend();try{speechSynthesis.pause();}catch(e){}$('pRes').focus();}
 function resume(){if(NET.on){$('ovPause').hidden=true;return;}if(!paused)return;paused=false;$('ovPause').hidden=true;if(AC)AC.resume();try{speechSynthesis.resume();}catch(e){}last=performance.now();}
 $('startBtn').onclick=()=>{if(NET.on)leaveNet(false);startGame();};
 $('multiBtn').onclick=()=>{$('ovTitle').hidden=true;$('ovLobby').hidden=false;lobbyErr('');try{$('nick').value=localStorage.getItem('jiok_nick')||'';}catch(e){}lobbyUI();};
-$('mkRoom').onclick=hostRoom;$('joinBtn').onclick=joinRoom;$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom();});$('goBtn').onclick=hostStart;
+$('lynBtn').addEventListener('pointerdown',e=>{e.preventDefault();lynTap();});$('mkRoom').onclick=hostRoom;$('joinBtn').onclick=joinRoom;$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom();});$('goBtn').onclick=hostStart;
 $('lbBack').onclick=()=>{leaveNet(true);$('ovLobby').hidden=true;$('ovTitle').hidden=false;};
 $('copyLink').onclick=()=>{const u=location.origin+location.pathname+'?room='+NET.code;const done=()=>{$('copyLink').textContent='복사됨!';setTimeout(()=>$('copyLink').textContent='초대 링크 복사',1500);};try{navigator.clipboard.writeText(u).then(done,()=>prompt('초대 링크',u));}catch(e){prompt('초대 링크',u);}};document.querySelectorAll('#lineSel button').forEach(b=>b.onclick=()=>{setLine(b.dataset.l);if(MODELS)setupRound();});$('pauseBtn').onclick=pause;$('pRes').onclick=resume;$('pRe').onclick=()=>{paused=false;$('ovPause').hidden=true;if(AC)AC.resume();startGame();};$('pTi').onclick=toTitle;
 addEventListener('visibilitychange',()=>{if(document.hidden&&!NET.on)pause();});
@@ -537,7 +593,7 @@ function sorryFor(H){if(G.spread&&H.pos.distanceTo(G.spread.N.front)<1.0){endSpr
   PEOPLE.forEach(P=>{if(P.avatar||P.state!=='standing')return;const d=P.pos.distanceTo(H.pos);const dir=P.pos.clone().sub(H.pos).normalize();if(d<bd&&dir.dot(fw)>.2){bd=d;best=P;}});
   if(best){const side=Math.sign(best.pos.x-H.pos.x)||1;const t=best.pos.clone().add(V(side*.5,0,0));{const c=CARS[carOf(best.pos.x)];t.x=clamp(t.x,c-CAR_X+.3,c+CAR_X-.3);}best.spot=t.clone();walkTo(best,t,.8,()=>{standAt(best,t,best.spotYaw??best.yaw);});
     setTimeout(()=>tell(H,`${best.R.name}: "${pick(['아 네네','(한숨)','…','네~'])}"`,'say',1300),500);}}
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='escape'||k==='p'){(paused||(NET.on&&!$('ovPause').hidden))?resume():pause();return;}if(paused)return;
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(G.lyn&&!G.lyn.done&&mode==='play'&&(k===' '||k==='enter'||k==='e')){e.preventDefault();if(!e.repeat)lynTap();return;}if(k==='escape'||k==='p'){(paused||(NET.on&&!$('ovPause').hidden))?resume():pause();return;}if(paused)return;
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k===' '&&!e.repeat)trySit();if(k==='e'&&!e.repeat)sorry();keys.add(k);});
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='h'&&!e.repeat&&!paused)toggleHold();});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
@@ -725,12 +781,14 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000)*(window.__ts||1);last=
       if(!far||(FRAME+i)%3===0){P.mixer.update(P.acc);P.acc=0;if((P.spreadOn||P.ntag==='🦵')&&(P.state==='seated'||P.state==='net'))spreadLegs(P);}place(P);
       if(mode==='play'&&!far){const st=P===player?(player.state==='free'?G.hold:null):P.avatar?(P.netHold>=0?STRAPS[P.netHold]:null):(P.state==='standing'?P.hold:null);if(st)holdIK(P,st);}});
     {const B=mode==='play'?(G.bp&&G.bp.P.root.visible?G.bp.P:PEOPLE.find(P=>P.ntag==='🎒'&&P.root.visible)):null;if(B){if(bpMesh.parent!==B.root)B.root.add(bpMesh);bpMesh.visible=true;const fr=G.bp&&G.bp.front;bpMesh.position.set(0,fr?1.08:1.2,fr?.2:-.19);}else bpMesh.visible=false;}
+    if(mode==="play"&&G.lyn)updLynch(dt);
     // camera
     let ty=player.yaw;if(player.state==='seated'||player.state==='sitting')ty=seatedYaw(player.seat?player.seat.s:1)+Math.PI;
     if(mode==='title'){const a=G.time*.12;camPos.set(Math.sin(a)*2.6,1.6,Math.cos(a)*.6);camLook.set(0,1.0,0);}
     else{let dy=ty-camYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));camYaw+=dy*Math.min(1,dt*2.2);
       const fw=V(Math.sin(camYaw),0,Math.cos(camYaw));const port=innerWidth<innerHeight;const tgt=player.pos.clone().addScaledVector(fw,port?-1.9:-1.55);tgt.y=port?1.9:1.78;tgt.x=clamp(tgt.x,TRAIN_X0,TRAIN_X1);{const c=CARS[carOf(tgt.x)];if(Math.abs(tgt.x-c)>CAR_X+.1)tgt.z=clamp(tgt.z,-.25,.25);}tgt.z=clamp(tgt.z,-1.1,1.1);
-      camPos.lerp(tgt,Math.min(1,dt*5));camLook.lerp(player.pos.clone().addScaledVector(fw,.9).add(V(0,1.35,0)),Math.min(1,dt*6));}
+      let lk=player.pos.clone().addScaledVector(fw,.9).add(V(0,1.35,0));if(G.lyn&&G.lyn.seat){const st=G.lyn.seat;const sx=st.x-CARS[st.car]>0?-1:1;tgt.set(st.x+sx*1.6,2.0,-st.s*.3);lk=V(st.x,.95,st.s*.85);}
+      camPos.lerp(tgt,Math.min(1,dt*5));camLook.lerp(lk,Math.min(1,dt*6));}
     const sway=G.speed*.012;const lu=mode==='play'?LU.lean:0,bp=mode==='play'?LU.bump:0;cam.position.copy(camPos).add(V(Math.sin(G.time*2.1)*sway+lu*.2,Math.sin(G.time*5.3)*sway*.5+Math.sin(G.time*38)*bp*.025,0));cam.lookAt(camLook.clone().add(V(lu*.35,-Math.abs(lu)*.15,0)));cam.rotateZ(lu*.05+Math.sin(G.time*23)*bp*.012);
     STRAPS.forEach(st=>{const d=Math.hypot(st.position.x-cam.position.x,st.position.z-cam.position.z);st.visible=d>.75;});
     const hid=[];if(mode==='play')PEOPLE.forEach(P=>{if(P===player||!P.root.visible)return;const dx=P.pos.x-cam.position.x,dz=P.pos.z-cam.position.z;if(dx*dx+dz*dz<.42){P.root.visible=false;hid.push(P);}});
@@ -753,7 +811,7 @@ loadAll().then(models=>{MODELS=models;const roleOf=n=>{for(const [r,v] of Object
     setLine(lineId);
   setupRound();$('startBtn').disabled=false;$('multiBtn').disabled=false;$('loadBox').hidden=true;window.__ok=1;
     const rq=new URLSearchParams(location.search).get('room');if(rq){$('multiBtn').click();$('codeIn').value=rq.toUpperCase().slice(0,4);}}).catch(e=>{$('loadTxt').textContent='불러오기 실패: '+e.message;console.error(e);});
-window.__g={NET,startPhone,startSpread,startBackpack,startPreacher,endSpread,sorryFor,summonClaimant,get SPREAD_A(){return SPREAD_A;},set SPREAD_A(v){SPREAD_A=v;},RESERVE,AVATARS,hostRoom,joinRoom,hostStart,snap,startGas,startJarvan,startVendor,startCrush,EXTRA,nearFree,toggleHold,triggerRace,setLine,SPOTS,CARS,carOf,place,CAR_X,act,cam,camPos,camLook,R,S,G,PEOPLE,SEATS,startGame,claimSeat,frontSeat,get player(){return player;},endGame};
+window.__g={startLynch,lynTap,endLynch,startPhone,startSpread,startBackpack,startPreacher,endSpread,sorryFor,summonClaimant,get SPREAD_A(){return SPREAD_A;},set SPREAD_A(v){SPREAD_A=v;},RESERVE,AVATARS,hostRoom,joinRoom,hostStart,snap,startGas,startJarvan,startVendor,startCrush,EXTRA,nearFree,toggleHold,triggerRace,setLine,SPOTS,CARS,carOf,place,CAR_X,act,cam,camPos,camLook,R,S,G,PEOPLE,SEATS,startGame,claimSeat,frontSeat,get player(){return player;},endGame};
 </script>
 
 </body></html>
