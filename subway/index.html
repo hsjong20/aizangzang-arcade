@@ -107,7 +107,7 @@ body:not([data-mode="play"]) .play-only{display:none!important}
   <div id="lbRoom" hidden><p style="margin-bottom:4px">방 코드</p><div class="code" id="roomCode">----</div><p id="lbLine"></p>
     <div class="plist" id="plist" style="margin:10px 0"></div><p id="lbHint"></p>
     <div class="menu"><button class="pri" id="goBtn" type="button">출발!</button><button id="copyLink" type="button">초대 링크 복사</button></div></div>
-  <p class="err" id="lbErr"></p>
+  <p id="lbStat" style="color:#ffd04a;min-height:1em"></p><p class="err" id="lbErr"></p>
   <div class="menu"><button id="lbBack" type="button">나가기</button></div></div></div>
 <div id="ovMsg" class="ov" hidden><div class="pnl" id="msgBox"></div></div>
 <div id="ovPause" class="ov" hidden><div class="pnl"><h2>일시정지</h2><div class="menu"><button class="pri" id="pRes" type="button">계속하기</button><button id="pRe" type="button">처음부터</button><button id="pTi" type="button">타이틀로</button></div></div></div>
@@ -301,16 +301,16 @@ function bcastLobby(){bcast({t:'lobby',names:NET.names,line:lineId});}
 function myName(){let n=($('nick').value||'').trim();if(!n){n='승객'+(10+Math.floor(Math.random()*89));$('nick').value=n;}try{localStorage.setItem('jiok_nick',n);}catch(e){}return n.slice(0,8);}
 const BROKERS=['wss://public:public@public.cloud.shiftr.io','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 function loadMq(){return window.mqtt?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('네트워크 모듈을 못 불러왔어요'));document.head.appendChild(sc);});}
-function mqConnect(i){return new Promise((res,rej)=>{let done=false;let c;try{c=mqtt.connect(BROKERS[i],{clientId:'aizz_'+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:7000,reconnectPeriod:1500,keepalive:20});}catch(e){rej(e);return;}
-  const fin=(ok,v)=>{if(done)return;done=true;if(ok)res(c);else{try{c.end(true);}catch(x){}rej(v);}};c.on('connect',()=>fin(true));c.on('error',e=>fin(false,e));setTimeout(()=>fin(false,new Error('timeout')),8000);});}
+function mqConnect(i){return new Promise((res,rej)=>{let done=false;let c;try{c=mqtt.connect(BROKERS[i],{clientId:'aizz_'+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:4500,reconnectPeriod:1500,keepalive:20});}catch(e){rej(e);return;}
+  const fin=(ok,v)=>{if(done)return;done=true;if(ok)res(c);else{try{c.end(true);}catch(x){}rej(v);}};c.on('connect',()=>fin(true));c.on('error',e=>fin(false,e));setTimeout(()=>fin(false,new Error('timeout')),5000);});}
 const ROOT='aizz-jiok/v1/';
 function code4(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:4},()=>c[Math.random()*c.length|0]).join('');}
 function lobbyErr(t){$('lbErr').textContent=t||'';}
 function onMq(handler){NET.mq.on('message',(t,buf)=>{let d;try{d=JSON.parse(buf.toString());}catch(e){return;}handler(d,t);});}
-async function hostRoom(){lobbyErr('');const name=myName();$('lbStart').hidden=true;$('lbHint').textContent='방 만드는 중…';
+async function hostRoom(){lobbyErr('');const name=myName();$('lbStart').hidden=true;$('lbStat').textContent='서버 연결 중… (최대 10초)';
   try{await loadMq();}catch(e){lobbyErr(e.message);$('lbStart').hidden=false;return;}
-  let c=null,bi=-1;for(let i=0;i<BROKERS.length&&!c;i++){try{c=await mqConnect(i);bi=i;}catch(e){}}
-  if(!c){lobbyErr('서버에 연결하지 못했어요. 와이파이/데이터를 바꿔서 다시 해보세요.');$('lbStart').hidden=false;$('lbHint').textContent='';return;}
+  let c=null,bi=-1;for(let i=0;i<BROKERS.length&&!c;i++){$('lbStat').textContent=`서버 연결 중… (${i+1}/${BROKERS.length})`;try{c=await mqConnect(i);bi=i;}catch(e){}}$('lbStat').textContent='';
+  if(!c){lobbyErr('서버에 연결하지 못했어요. 와이파이↔데이터를 바꾸거나, 카톡/인스타 안이면 크롬·사파리로 열어서 다시 해보세요.');$('lbStart').hidden=false;return;}
   Object.assign(NET,{mq:c,broker:bi,on:true,host:true,slot:0,names:[name,'','',''],conns:[null,null,null,null],done:{},code:code4()});NET.base=ROOT+NET.code;
   c.subscribe(NET.base+'/h');onMq(onHostMsg);
   NET.tick=setInterval(()=>{bcast({t:'ping'});const now=Date.now();[1,2,3].forEach(k=>{const x=NET.conns[k];if(x&&now-x.seen>12000)dropSlot(k);});},3000);lobbyUI();}
@@ -320,17 +320,17 @@ function onHostMsg(d){const cid=d.cid;if(!cid)return;let slot=NET.conns.findInde
   NET.conns[slot].seen=Date.now();if(d.t==='bye'){dropSlot(slot);return;}if(d.t==='ping')return;onHostData(slot,d);}
 function dropSlot(slot){if(!NET.conns[slot])return;NET.conns[slot]=null;NET.names[slot]='';const A=AVATARS[slot];A.netOn=false;A.root.visible=false;A.label.style.opacity=0;bcastLobby();lobbyUI();if(mode==='play'){toast('친구 한 명이 나갔어요',1200);checkEnd();}}
 async function joinRoom(){lobbyErr('');const code=($('codeIn').value||'').trim().toUpperCase();if(code.length!==4){lobbyErr('방 코드 4글자를 입력하세요');return;}const name=myName();
-  try{await loadMq();}catch(e){lobbyErr(e.message);return;}$('lbHint').textContent='방 찾는 중…';$('joinBtn').disabled=true;
+  try{await loadMq();}catch(e){lobbyErr(e.message);return;}$('lbStat').textContent='방 찾는 중…';$('joinBtn').disabled=true;
   const cid=Math.random().toString(36).slice(2,10);const base=ROOT+code;
-  for(let i=0;i<BROKERS.length;i++){let c;try{c=await mqConnect(i);}catch(e){continue;}
+  for(let i=0;i<BROKERS.length;i++){$('lbStat').textContent=`방 찾는 중… (${i+1}/${BROKERS.length})`;let c;try{c=await mqConnect(i);}catch(e){continue;}
     const ok=await new Promise(res=>{let got=false;c.subscribe([base+'/to/'+cid,base+'/all']);c.on('message',(t,buf)=>{let d;try{d=JSON.parse(buf.toString());}catch(e){return;}if(t.endsWith('/to/'+cid)&&(d.t==='welcome'||d.t==='full')&&!got){got=true;res(d);}});
       const hi=()=>{if(!got)c.publish(base+'/h',JSON.stringify({t:'hi',name,cid}));};[300,1800,3500,5500].forEach(ms=>setTimeout(hi,ms));setTimeout(()=>{if(!got){got=true;res(null);}},9000);});
     if(!ok){try{c.end(true);}catch(e){}continue;}
-    if(ok.t==='full'){try{c.end(true);}catch(e){}$('joinBtn').disabled=false;$('lbHint').textContent='';lobbyErr(ok.why);return;}
+    if(ok.t==='full'){try{c.end(true);}catch(e){}$('joinBtn').disabled=false;$('lbStat').textContent='';lobbyErr(ok.why);return;}
     c.removeAllListeners('message');Object.assign(NET,{mq:c,broker:i,on:true,host:false,code,base,cid,names:['','','',''],done:{},lastHost:Date.now()});
     NET.conn={open:true,send:o=>pub(base+'/h',{...o,cid})};onMq((d,t)=>{NET.lastHost=Date.now();if(d.t!=='ping')onClientData(d);});onClientData(ok);
-    NET.tick=setInterval(()=>{send({t:'ping'});if(Date.now()-NET.lastHost>12000)netLost();},3000);$('joinBtn').disabled=false;return;}
-  $('joinBtn').disabled=false;$('lbHint').textContent='';lobbyErr('그런 방이 없어요. 코드를 확인하거나, 방장이 방을 열어뒀는지 확인해 주세요.');}
+    NET.tick=setInterval(()=>{send({t:'ping'});if(Date.now()-NET.lastHost>12000)netLost();},3000);$('joinBtn').disabled=false;$('lbStat').textContent='';return;}
+  $('joinBtn').disabled=false;$('lbStat').textContent='';lobbyErr('그런 방이 없어요. 코드를 확인하거나, 방장이 방을 열어뒀는지 확인해 주세요.');}
 function netLost(){if(!NET.on)return;leaveNet(true);if(mode==='play'||mode==='msg'){mode='msg';showMsg('<h2>방장과 연결이 끊겼어요</h2><p>방장이 나갔거나 인터넷이 불안정해요.</p>',[['타이틀로','pri',toTitle]]);}else{lobbyErr('방장과 연결이 끊겼어요');lobbyUI();}}
 function leaveNet(keepLobby){clearInterval(NET.tick);try{if(NET.on&&!NET.host)send({t:'bye'});if(NET.host)bcast({t:'bye'});}catch(e){}const m=NET.mq;setTimeout(()=>{try{m&&m.end(true);}catch(e){}},300);
   Object.assign(NET,{on:false,host:false,mq:null,conn:null,conns:[null,null,null,null],code:'',slot:0,names:['','','',''],done:{},base:''});AVATARS.forEach(A=>{A.netOn=false;A.label.style.opacity=0;if(A.slot)A.root.visible=false;});player=AVATARS[0];$('netChip').hidden=true;
