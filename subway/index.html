@@ -130,7 +130,7 @@ function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c
 const std=o=>new THREE.MeshStandardMaterial(o);
 function box(w,h,d,mat,x,y,z,p=S){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);p.add(m);return m;}
 /* ---------- subway train: 3 connected cars ---------- */
-const DOORS=[],STRAPS=[];const strapM=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.5});
+const DOORS=[],STRAPS=[],RESERVE=[];const strapM=new THREE.MeshStandardMaterial({color:0xf2f2f2,roughness:.5});
 const CAR_X=4.2,CAR_Z=1.45,CAR_H=2.25,DOOR_X=2.6,SEAT_N=7,SEAT_W=.48,BENCH_Z=1.2,FRONT_Z=.58,GANG_Z=.34;
 const NCAR=3,CAR_L=2*(CAR_X+.45)+.5,CARS=[-CAR_L,0,CAR_L];const TRAIN_X0=CARS[0]-CAR_X-.2,TRAIN_X1=CARS[NCAR-1]+CAR_X+.2;
 const carOf=x=>{let b=0;CARS.forEach((c,i)=>{if(Math.abs(x-c)<Math.abs(x-CARS[b]))b=i;});return b;};
@@ -176,6 +176,10 @@ function adTex(){const ads=[['성형외과 · 쌍꺼풀 99만원','#ff5a8a'],['�
   return ctex(512,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle=c;g.fillRect(0,0,14,h);g.font='bold 30px "Nanum Gothic",sans-serif';g.fillStyle='#222';g.textBaseline='middle';g.fillText(t,30,h/2+2);});}
 /* ---------- people: Rocketbox models + compact clips ---------- */
 const CODES={Male_Adult_03:'m004',Male_Adult_13:'m010',Female_Adult_14:'f017',Female_Adult_11:'f011',Business_Female_02:'f015',Male_Adult_09:'m017',Male_Adult_18:'m023',Male_Adult_10:'m024',Business_Male_01:'m005',Business_Male_02:'m008',Business_Male_03:'m020',Business_Female_01:'f014',Business_Female_03:'f016',Female_Adult_12:'f012',Female_Adult_02:'f002',Male_Adult_08:'m014',Male_Adult_02:'m003',Male_Adult_05:'m009',Female_Adult_08:'f008',Female_Adult_01:'f001'};
+const BUMP={ajumma:['아유 왜 밀어~','총각, 살살 좀 가~','내 가방 눌렸잖아!','어머머 어딜 끼어들어'],elder:['허허, 젊은이 조심하게','아이고 허리야…','어딜 그렇게 급하게 가나','요즘 젊은것들은…'],
+  tired:['(움찔) …네?','하… 진짜…','(한숨)','…아 네'],office:['아 좀…','(이어폰 빼며) 네?','저 다음 역에서 내려요','(폰 보다가 째려봄)'],
+  student:['헐 아파요','(째려봄)','아 진짜 밀지 마세요','(이어폰 볼륨 올림)'],hiker:['허허 밀지 마요~','스틱 조심해요 스틱!','이 정도면 산이 더 편해','허허허'],_:['아 밀지 마요!','저기요?','(어깨빵)','아 좀!']};
+function bumpLine(P){const L=BUMP[P.role]||BUMP._;return `${(P.R&&P.R.name)||'승객'}: "${pick(L)}"`;}
 const ROLES={
   ajumma:{name:'아줌마',react:.3,speed:2.4,range:3.2,bag:true,stand:'bag',sit:'sit',win:['어머 여기 자리 났네~','가방 먼저 앉았어요~','젊은 사람이 서서 가야지~'],models:['Female_Adult_14','Female_Adult_11','Business_Female_02']},
   elder:{name:'어르신',react:.9,speed:.6,range:1.5,stand:'idle',sit:'sit',win:['아이고 다리야…','고맙구먼.'],elder:true,models:['Male_Adult_03','Male_Adult_13']},
@@ -218,13 +222,14 @@ function place(P){P.root.position.copy(P.pos);P.root.rotation.y=P.yaw;}
 /* ---------- seats & spots ---------- */
 const SEATS=[],SPOTS=[];CARS.forEach((cx,ci)=>{[-1,1].forEach(s=>{for(let i=0;i<SEAT_N;i++){const x=cx-SEAT_N*SEAT_W/2+SEAT_W*(i+.5);SEATS.push({car:ci,s,x,occ:null,free:false,claimBy:null,sit:V(x,0,s*BENCH_Z),front:V(x,0,s*FRONT_Z),bag:null});SPOTS.push({car:ci,pos:V(x,0,s*FRONT_Z),yaw:s>0?0:Math.PI,pri:0});}});
   for(let x=-CAR_X+.5;x<=CAR_X-.4;x+=.62)SPOTS.push({car:ci,pos:V(cx+x,0,(Math.random()-.5)*.16),yaw:Math.random()<.5?0:Math.PI,pri:1});
-  [-DOOR_X,DOOR_X].forEach(dx=>[-1,1].forEach(s=>SPOTS.push({car:ci,pos:V(cx+dx+rnd(-.2,.2),0,s*.95),yaw:s>0?Math.PI:0,pri:2})));});
+  [-1,1].forEach(s=>{for(let x=-CAR_X+.81;x<=CAR_X-.5;x+=.62)SPOTS.push({car:ci,pos:V(cx+x,0,s*.3+(Math.random()-.5)*.06),yaw:Math.random()<.5?Math.PI/2:-Math.PI/2,pri:3});});
+  [-DOOR_X,DOOR_X].forEach(dx=>[-1,1].forEach(s=>{SPOTS.push({car:ci,pos:V(cx+dx+rnd(-.2,.2),0,s*.95),yaw:s>0?Math.PI:0,pri:2});SPOTS.push({car:ci,pos:V(cx+dx+(Math.random()<.5?-.45:.45),0,s*.88),yaw:s>0?Math.PI:0,pri:4});}));});
 const seatedYaw=s=>s>0?Math.PI:0,faceBenchYaw=s=>s>0?0:Math.PI;
 /* ---------- game state ---------- */
 const LINES={
-  l7:{name:'7호선',tag:'워밍업',color:'#747f00',stand:6,react:1.3,fake:.15,drain:.32,travel:16,far:.1,desc:'그나마 숨은 쉴 수 있는 7호선.',stations:['보라매','신대방삼거리','장승배기','상도','숭실대입구','남성','이수','내방','고속터미널','반포','논현','학동']},
-  l2:{name:'2호선',tag:'보통',color:'#33a23d',stand:11,react:1,fake:.22,drain:.42,travel:17,far:.15,desc:'순환선의 숙명. 꽉 찼다.',stations:['신도림','대림','구로디지털단지','신대방','신림','봉천','서울대입구','낙성대','사당','방배','서초','교대','강남']},
-  l9:{name:'9호선 급행',tag:'지옥',color:'#bdb092',stand:16,react:.7,fake:.32,drain:.55,travel:21,far:.3,desc:'숨 쉬면 옆 사람 폐가 움직인다. 급행이라 역도 적다.',stations:['김포공항','마곡나루','가양','염창','당산','여의도','노량진','동작','고속터미널','신논현']}};
+  l7:{name:'7호선',tag:'워밍업',color:'#747f00',stand:6,pack:12,board:2,react:1.3,fake:.15,drain:.32,travel:16,far:.1,desc:'그나마 숨은 쉴 수 있는 7호선.',stations:['보라매','신대방삼거리','장승배기','상도','숭실대입구','남성','이수','내방','고속터미널','반포','논현','학동']},
+  l2:{name:'2호선',tag:'보통',color:'#33a23d',stand:11,pack:28,board:4,react:1,fake:.22,drain:.42,travel:17,far:.15,desc:'순환선의 숙명. 꽉 찼다.',stations:['신도림','대림','구로디지털단지','신대방','신림','봉천','서울대입구','낙성대','사당','방배','서초','교대','강남']},
+  l9:{name:'9호선 급행',tag:'지옥',color:'#bdb092',stand:16,pack:42,board:6,react:.7,fake:.32,drain:.55,travel:21,far:.3,desc:'숨 쉬면 옆 사람 폐가 움직인다. 급행이라 역도 적다.',stations:['김포공항','마곡나루','가양','염창','당산','여의도','노량진','동작','고속터미널','신논현']}};
 let LINE=LINES.l9,lineId='l9';let STATIONS=LINE.stations,GOAL=STATIONS.length-1,TRAVEL=LINE.travel;const BRAKE=2.5,STOP=9,ACCEL=2.5;
 function setLine(id){lineId=id;LINE=LINES[id];STATIONS=LINE.stations;GOAL=STATIONS.length-1;TRAVEL=LINE.travel;document.documentElement.style.setProperty('--line2',LINE.color);platColor=LINE.color;drawPlat();
   $('lineDesc').textContent=`${STATIONS[0]} → ${STATIONS[GOAL]} · ${GOAL}정거장 · ${LINE.desc}`;document.querySelectorAll('#lineSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===id));showBest();}
@@ -366,12 +371,15 @@ function setupRound(){BAGS.forEach(b=>S.remove(b.b));BAGS.length=0;PEOPLE.forEac
   const pool=PEOPLE.filter(P=>!P.avatar&&!P.extra).sort(()=>Math.random()-.5);const take=f=>{const i=pool.findIndex(f||(()=>true));return i<0?null:pool.splice(i,1)[0];};
   // standers: guarantee a full cast near the player (middle car), rest random
   const spotsBy=CARS.map((_,ci)=>SPOTS.filter(p=>p.car===ci).sort((a,b)=>a.pri-b.pri||Math.random()-.5));
-  CARS.forEach((_,ci)=>{const n=LINE.stand;const list=spotsBy[ci].slice(0,n).sort(()=>Math.random()-.5);
+  const startPts=START.map(([x,z])=>V(x,0,z));
+  CARS.forEach((_,ci)=>{const n=ci===1?LINE.pack:LINE.stand;const list=spotsBy[ci].filter(sp=>startPts.every(q=>q.distanceTo(sp.pos)>.5)).slice(0,n).sort(()=>Math.random()-.5);
     const roles=ci===1?['ajumma','elder','tired','office','hiker','student']:[];
-    list.forEach((sp,k)=>{const P=take(roles[k]?(q=>q.role===roles[k]):null);if(!P)return;P.car=ci;standAt(P,sp.pos.clone().add(V(rnd(-.06,.06),0,0)),sp.yaw);});});
+    list.forEach((sp,k)=>{const P=take(roles[k]?(q=>q.role===roles[k]):null);if(!P)return;P.car=ci;standAt(P,sp.pos.clone().add(V(rnd(-.06,.06),0,0)),sp.yaw);P.dest=Math.random()<.45?99:1+Math.floor(Math.random()*GOAL);});});
+  RESERVE.length=0;
   const order=SEATS.slice().sort(()=>Math.random()-.5);
   order.forEach(seat=>{const P=take();if(!P)return;seatNow(P,seat);const k=SEATS.filter(x=>x.car===seat.car).indexOf(seat);
     P.dest=Math.random()<LINE.far?99:1+Math.floor(Math.random()*GOAL);});
+  pool.forEach(P=>{P.state='reserve';P.car=1;P.root.visible=false;RESERVE.push(P);});
   AVATARS.forEach(A=>{if(A!==player&&A.netOn){placeStart(A);}});placeStart(player);
   camYaw=player.yaw;camPos.set(player.pos.x+1.5,1.78,0);updLine();updHud();setLED();}
 const START=[[DOOR_X-.3,0],[DOOR_X-.85,.28],[DOOR_X+.35,-.3],[-DOOR_X+.3,.1]];
@@ -410,6 +418,14 @@ function onArrive(){G.st++;G.phase='stop';G.t=0;G.doorSide=G.st%2?1:-1;chime();s
   // leavers
   const leavers=PEOPLE.filter(P=>P.state==='seated'&&!P.avatar&&P.dest<=G.st);
   leavers.forEach((P,i)=>{P.timer=.4+i*.6+rnd(0,.4);P.state='leaving';P.tag.style.opacity=0;});
+  // standing passengers get off too
+  const sOff=PEOPLE.filter(P=>P.state==='standing'&&!P.avatar&&!P.extra&&P.dest<=G.st&&P.root.visible);
+  sOff.forEach((P,i)=>{setTimeout(()=>{if(P.state!=='standing'||G.phase!=='stop')return;P.race=null;P.hold=null;const ex=exitDoor(P);
+      if(Math.random()<.5)sayAt(P.pos,`${P.R.name}: "${pick(['내릴게요! 내려요!','잠깐만요, 내려요!','저 내려요~','(말없이 밀고 나간다)'])}"`,1300,4);
+      walkTo(P,ex,1.25,()=>{P.root.visible=false;P.state='off';P.timer=rnd(.4,1.4);P.dest=Math.random()<.45?99:G.st+1+Math.floor(Math.random()*Math.max(1,GOAL-G.st));});},700+i*450+rnd(0,500));});
+  // new passengers push in (reserve)
+  const nb=Math.min(RESERVE.length,LINE.board+Math.floor(Math.random()*3));for(let i=0;i<nb;i++){const P=RESERVE.shift();P.state='off';P.timer=1.8+i*.55+rnd(0,.6);P.dest=G.st+1+Math.floor(Math.random()*Math.max(1,GOAL-G.st));}
+  if(nb>2)setTimeout(()=>sayAt(null,pick(['(우르르 밀려 들어온다)','안내방송: "안쪽으로 들어가 주세요~"','누군가: "좀 들어가요!!"']),1500),2200);
   toast(STATIONS[G.st]);}
 function exitDoor(P){const doors=DOORS.filter(d=>d.userData.s===G.doorSide);let best=doors[0];doors.forEach(d=>{if(d.position.distanceTo(P.pos)<best.position.distanceTo(P.pos))best=d;});return V(best.position.x,0,best.userData.s*1.3);}
 function seatFreed(seat){seat.free=true;seat.occ=null;seat.claimBy=null;seat.freeT=G.time;
@@ -552,8 +568,8 @@ function updPlayer(dt){if(player.state!=='free'||G.out){return;}
   if(l>.15){const fw=V(Math.sin(camYaw),0,Math.cos(camYaw)),rt=V(-Math.cos(camYaw),0,Math.sin(camYaw));const dir=fw.multiplyScalar(my).add(rt.multiplyScalar(mx));const sp=1.35*Math.min(1,l)*(G.legs<20?.6:1)*(G.packed?.4:1);
     const np=player.pos.clone().addScaledVector(dir.normalize(),sp*dt);
     const cl=isClient();let squeeze=0;PEOPLE.forEach(P=>{if(P===player||!P.root.visible)return;const ok=P.avatar?P.netOn&&(P.state==='free'||P.state==='net'):(P.state==='standing'||(cl&&P.state==='net'&&Math.abs(P.pos.z)<.9));if(!ok)return;const d=V(np.x-P.pos.x,0,np.z-P.pos.z);const L=d.length();
-      if(L<.4&&L>1e-4){const o=(.4-L);squeeze=Math.max(squeeze,o/.4);np.addScaledVector(d,o/L*(cl||P.avatar?.8:.55));if(!cl&&!P.avatar){P.pos.addScaledVector(d,-o/L*.45);inBounds(P.pos);}}});
-    if(squeeze>.15){np.lerp(player.pos,.45);if(Math.random()<dt*.6)say(pick(['(꾸역꾸역…)','나: "죄송합니다…"','(숨 막혀…)','옆 사람: "아 밀지 마요!"']),1200);}
+      if(L<.4&&L>1e-4){const o=(.4-L);squeeze=Math.max(squeeze,o/.4);if(o>.02&&!P.avatar&&(!P.bumpCd||P.bumpCd<G.time)&&(!G.bumpT||G.bumpT<G.time)){P.bumpCd=G.time+7;G.bumpT=G.time+1.6;say(bumpLine(P),1400);}np.addScaledVector(d,o/L*(cl||P.avatar?.8:.55));if(!cl&&!P.avatar){P.pos.addScaledVector(d,-o/L*.45);inBounds(P.pos);}}});
+    if(squeeze>.15){np.lerp(player.pos,.45);if(Math.random()<dt*.3&&(!G.bumpT||G.bumpT<G.time)){G.bumpT=G.time+1.6;say(pick(['(꾸역꾸역…)','나: "죄송합니다…"','(숨 막혀…)']),1200);}}
     inBounds(np,player.pos);player.pos.copy(np);turnTo(player,Math.atan2(dir.x,dir.z),dt,10);act(player,'walk',{ts:sp/WALK_SPD.m*1.0});}
   else{const s=frontSeat();if(s){turnTo(player,faceBenchYaw(s.s),dt,5);}act(player,G.legs<35?'drunk':'idle',{fade:.35});}}
 function updNPC(P,dt){if(P.avatar)return;
@@ -561,7 +577,8 @@ function updNPC(P,dt){if(P.avatar)return;
   if(P.state==='off'&&G.phase==='stop'&&G.t<STOP-.9){P.timer-=dt;if(P.timer<=0){// re-board as new standee
       const door=pick(DOORS.filter(d=>d.userData.s===G.doorSide&&carOf(d.position.x)===P.car));P.pos.set(door.position.x,0,door.userData.s*1.3);P.root.visible=true;P.seat=null;
       const free=SPOTS.filter(sp=>sp.car===P.car&&!PEOPLE.some(o=>o!==P&&(o.state==='standing'||o.state==='walking')&&o.spot&&o.spot.distanceTo(sp.pos)<.3)&&nearHuman(sp.pos).d>.5).sort((a,b)=>a.pri-b.pri||a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos));
-      const sp=free.length?free[Math.floor(Math.random()*Math.min(4,free.length))]:{pos:V(door.position.x,0,door.userData.s*.9),yaw:0};const tgt=sp.pos.clone();P.spot=tgt.clone();
+      const sp=free.length?free[Math.floor(Math.random()*Math.min(4,free.length))]:{pos:V(door.position.x+rnd(-.5,.5),0,door.userData.s*rnd(.55,.95)),yaw:door.userData.s>0?Math.PI:0};
+      if(Math.random()<.35)sayAt(P.pos,`${P.R.name}: "${pick(['잠깐만요! 타요!','들어갈게요~','좀만 들어가 주세요!','(어깨부터 들이민다)'])}"`,1300,4);const tgt=sp.pos.clone();P.spot=tgt.clone();
       walkTo(P,tgt,1.1,()=>{standAt(P,tgt,sp.yaw);});}}
   if(P.state==='standing'&&P.race){const r=P.race;r.t-=dt;if(r.t<=0){const seat=r.seat;if(!seat.free||seat.claimBy){P.race=null;}
       else{const d=P.pos.distanceTo(seat.front);if(P.R.bag&&d>.8&&d<2.4&&Math.random()<.35){P.race=null;claimSeat(P,seat);}
@@ -574,7 +591,8 @@ function updNPC(P,dt){if(P.avatar)return;
   if(P.state==='seated'&&P.tell&&G.phase==='run'){if(G.t>P.tellT&&!P.told){P.told=true;act(P,P.tell[0]==='👀'?'sitlook':P.R.sit==='sityawn'?'sitlook':'sitwait',{fade:.5});}}
   if(P.move&&P.state==='walking'){const m=P.move;const d=V(m.target.x-P.pos.x,0,m.target.z-P.pos.z);const L=d.length();
     if(L<.05){P.pos.copy(m.target);P.move=null;const f=m.then;P.state='idle';if(f)f();else{P.state='standing';act(P,P.R.stand||'idle');}}
-    else{P.pos.addScaledVector(d.normalize(),Math.min(L,m.speed*dt));turnTo(P,Math.atan2(d.x,d.z),dt,10);}}
+    else{P.pos.addScaledVector(d.normalize(),Math.min(L,m.speed*dt));turnTo(P,Math.atan2(d.x,d.z),dt,10);
+      if(P.root.visible&&carOf(P.pos.x)===carOf(player.pos.x))PEOPLE.forEach(o=>{if(o===P||o.avatar||o.state!=='standing'||!o.root.visible)return;const q=V(o.pos.x-P.pos.x,0,o.pos.z-P.pos.z);const ql=q.length();if(ql<.34&&ql>1e-4){o.pos.addScaledVector(q,(.34-ql)/ql*.5);inBounds(o.pos);if(!o.bumpCd||o.bumpCd<G.time){o.bumpCd=G.time+6;if(Math.random()<.25)sayAt(o.pos,`${o.R.name}: "${pick(['아 네네','(비켜준다)','밀지 마요…','어우'])}"`,1000,3);}}});}}
   if(P.seq)updSeq(P,dt);}
 function updTags(){PEOPLE.forEach(P=>{let tg='';if(mode==='play'&&P.root.visible&&!P.avatar){tg=isClient()?(P.ntag||''):tagOf(P);if(tg&&P.pos.distanceTo(player.pos)>(tg==='💨'?5:3.2))tg='';}const show=!!tg;
   if(show){P.tag.textContent=tg;pv.copy(P.pos);pv.y+=1.55;pv.project(cam);if(pv.z>1){P.tag.style.opacity=0;return;}P.tag.style.left=(pv.x+1)/2*innerWidth+'px';P.tag.style.top=(1-pv.y)/2*innerHeight+'px';P.tag.style.opacity=1;}
@@ -626,7 +644,7 @@ document.body.dataset.mode='title';
 loadAll().then(models=>{MODELS=models;const roleOf=n=>{for(const [r,v] of Object.entries(ROLES))if(v.models.includes(n))return r;return 'office';};
     ['Business_Male_02','Male_Adult_08','Female_Adult_12','Male_Adult_05'].forEach((n,i)=>{const A=makePerson(n,i===0?models[n]:SkeletonUtils.clone(models[n]),null);A.R={name:'나'};A.avatar=true;A.slot=i;A.netOn=i===0;A.netHold=-1;A.root.visible=i===0;
       const lb=document.createElement('div');lb.className='ptag';$('tags').appendChild(lb);A.label=lb;AVATARS.push(A);});player=AVATARS[0];
-    const names=Object.keys(models).filter(n=>n!=='Business_Male_02');const need=SEATS.length+NCAR*Math.max(...Object.values(LINES).map(l=>l.stand));
+    const names=Object.keys(models).filter(n=>n!=='Business_Male_02');const need=SEATS.length+(NCAR-1)*Math.max(...Object.values(LINES).map(l=>l.stand))+Math.max(...Object.values(LINES).map(l=>l.pack))+10;
     for(let i=0;i<need;i++){const n=names[i%names.length];const o=i<names.length?models[n]:SkeletonUtils.clone(models[n]);makePerson(n,o,roleOf(n));}
     const exNames=['Male_Adult_08','Male_Adult_13','Female_Adult_12','Business_Male_03','Male_Adult_09','Female_Adult_02','Business_Female_01','Male_Adult_02','Female_Adult_08','Male_Adult_10','Business_Female_03','Male_Adult_18','Female_Adult_01','Business_Male_01'];
     exNames.forEach((n,i)=>{const P=makePerson(n,SkeletonUtils.clone(models[n]),roleOf(n));P.extra=true;P.R={...ROLES[P.role]};EXTRA.push(P);});
@@ -635,7 +653,7 @@ loadAll().then(models=>{MODELS=models;const roleOf=n=>{for(const [r,v] of Object
     setLine(lineId);
   setupRound();$('startBtn').disabled=false;$('multiBtn').disabled=false;$('loadBox').hidden=true;window.__ok=1;
     const rq=new URLSearchParams(location.search).get('room');if(rq){$('multiBtn').click();$('codeIn').value=rq.toUpperCase().slice(0,4);}}).catch(e=>{$('loadTxt').textContent='불러오기 실패: '+e.message;console.error(e);});
-window.__g={NET,AVATARS,hostRoom,joinRoom,hostStart,snap,startGas,startJarvan,startVendor,startCrush,EXTRA,nearFree,toggleHold,triggerRace,setLine,SPOTS,CARS,carOf,place,CAR_X,act,cam,camPos,camLook,R,S,G,PEOPLE,SEATS,startGame,claimSeat,frontSeat,get player(){return player;},endGame};
+window.__g={RESERVE,AVATARS,hostRoom,joinRoom,hostStart,snap,startGas,startJarvan,startVendor,startCrush,EXTRA,nearFree,toggleHold,triggerRace,setLine,SPOTS,CARS,carOf,place,CAR_X,act,cam,camPos,camLook,R,S,G,PEOPLE,SEATS,startGame,claimSeat,frontSeat,get player(){return player;},endGame};
 </script>
 
 </body></html>
