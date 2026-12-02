@@ -158,7 +158,9 @@ const DECOR=[// name, x,y,z, rotY, scale(×10 = metres→dm)
   ['hanging_industrial_lamp',.6,30,.4,0],['hanging_industrial_lamp',15,30,-12,0],['hanging_industrial_lamp',16,30,14,0],['hanging_industrial_lamp',-16.5,30,-5,0],
   ['carrot_cake',1,10,23,0],['strawberry_chocolate_cake',4,10,23,0],['croissant',7,10,22.8,.3],['croissant',7.6,10,23.4,-.4],['vintage_electric_kettle',12,10,23,2.6],['CoffeeCart_01',-12,0,21,Math.PI],['GreenChair_01',-3,0,-3000,0]];
 async function loadDecor(){const names=[...new Set(DECOR.map(d=>d[0]))];
-  await Promise.all(names.map(n=>new Promise(res=>GLL.load('m/'+n+'.glb',g=>{g.scene.traverse(c=>{if(c.isMesh){c.castShadow=false;c.receiveShadow=true;if(c.material)c.material.envMapIntensity=.8;}});DECO[n]=g.scene;res();},undefined,()=>res()))));
+  const fin=(n,g)=>{g.scene.traverse(c=>{if(c.isMesh){c.castShadow=false;c.receiveShadow=true;if(c.material)c.material.envMapIntensity=.8;}});DECO[n]=g.scene;};
+  const viaJson=n=>fetch('m/'+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json();}).then(j=>new Promise((res,rej)=>GLL.parse(Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)).buffer,'',g=>{fin(n,g);res();},rej))).catch(()=>{});
+  await Promise.all(names.map(n=>new Promise(res=>GLL.load('m/'+n+'.glb',g=>{fin(n,g);res();},undefined,()=>viaJson(n).then(res)))));
   DECOR.forEach(([n,x,y,z,r,sc=10])=>{if(!DECO[n]||z<-1000)return;const o=DECO[n].clone();o.scale.setScalar(sc);o.position.set(x,y,z);o.rotation.y=r;S.add(o);});
   // the pendant above our table replaces the cone shade
   lampShade.visible=false;cord.visible=false;bulb.position.set(.6,16.9,.4);bulb.scale.setScalar(.6);lamp.position.set(.6,16.4,.4);
