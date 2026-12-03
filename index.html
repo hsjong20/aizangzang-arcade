@@ -43,6 +43,13 @@ h1{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(40px,12vw
 .c7 .label,.c7 .play{background:#e8242c;color:#fff}
 .c8 .label,.c8 .play{background:#c8935a;color:#111}
 .new{display:inline-block;font-family:var(--pixel);font-size:8px;background:#fff;color:#111;padding:3px 5px;margin-left:6px;vertical-align:2px}
+.sorter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sb{font-family:var(--display);font-size:15px;padding:6px 12px;border:2px solid #000;box-shadow:3px 3px 0 #000;background:var(--panel);color:var(--ink);cursor:pointer}
+.sb[aria-pressed="true"]{background:var(--hot);color:#111}
+.sb:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.sinfo{margin-left:auto;color:var(--muted);font-size:12px}
+.plays{font-family:var(--display);font-size:13px;letter-spacing:0;color:#111;background:rgba(255,255,255,.85);padding:1px 7px;border:2px solid #000}
+.medal{font-size:15px;margin-right:4px}
 footer{text-align:center;display:grid;gap:8px;color:var(--muted);font-size:13px;line-height:1.7}
 .mail{-webkit-user-select:text;user-select:text;color:var(--ink);font-weight:700}
 .copy{font-family:var(--display);font-size:13px;border:2px solid #000;background:var(--panel);color:var(--ink);padding:3px 10px;cursor:pointer;margin-left:6px}
@@ -58,7 +65,13 @@ footer{text-align:center;display:grid;gap:8px;color:var(--muted);font-size:13px;
     <p class="tagline">릴스로 올리던 그 캐릭터들, 직접 플레이해 보세요. 폰에서도 바로 돼요.</p>
   </header>
 
-  <a class="cart c8" href="cafe/">
+  <div class="sorter" role="group" aria-label="정렬">
+    <button type="button" class="sb" data-s="pop" aria-pressed="true">🔥 인기순</button>
+    <button type="button" class="sb" data-s="new" aria-pressed="false">🆕 최신순</button>
+    <span class="sinfo" id="sinfo"></span>
+  </div>
+  <section id="list" style="display:grid;gap:22px">
+  <a class="cart c8" href="cafe/" data-g="cafe" data-n="7">
     <div class="label"><span>STAGE 07 <span class="new">NEW</span></span><span>3D · 물리 눈치 게임</span></div>
     <img class="shot" src="t_cafe.jpg" alt="카공 대참사 게임 화면: 좁은 카페 원형 테이블 위 노트북, 아이스 아메리카노, 케이크" width="640" height="360">
     <div class="info">
@@ -69,7 +82,7 @@ footer{text-align:center;display:grid;gap:8px;color:var(--muted);font-size:13px;
     </div>
   </a>
 
-  <a class="cart c7" href="hanzuk/">
+  <a class="cart c7" href="hanzuk/" data-g="hanzuk" data-n="6">
     <div class="label"><span>STAGE 06 <span class="new">NEW</span></span><span>3D · 오픈월드</span></div>
     <img class="shot" src="t_hanzuk.jpg" alt="반갈죽 게임 화면: 반으로 갈라져 양쪽으로 넘어가는 건물" width="640" height="360">
     <div class="info">
@@ -80,7 +93,7 @@ footer{text-align:center;display:grid;gap:8px;color:var(--muted);font-size:13px;
     </div>
   </a>
 
-  <a class="cart c6" href="subway/">
+  <a class="cart c6" href="subway/" data-g="subway" data-n="5">
     <div class="label"><span>STAGE 05 <span class="new">NEW</span></span><span>3D · 눈치 게임</span></div>
     <img class="shot" src="t_subway.jpg" alt="출근길 지옥철 게임 화면: 승객으로 꽉 찬 지하철 객차" width="640" height="360">
     <div class="info">
@@ -91,7 +104,7 @@ footer{text-align:center;display:grid;gap:8px;color:var(--muted);font-size:13px;
     </div>
   </a>
 
-  <a class="cart c5" href="jazz/">
+  <a class="cart c5" href="jazz/" data-g="jazz" data-n="4">
     <div class="label"><span>STAGE 04</span><span>3D · 레이싱 + 리듬</span></div>
     <img class="shot" src="t_bike.jpg" alt="2차는 재즈바 게임 화면: 자전거 위 두 사람과 재즈바 관객" width="640" height="360">
     <div class="info">
@@ -102,7 +115,7 @@ footer{text-align:center;display:grid;gap:8px;color:var(--muted);font-size:13px;
     </div>
   </a>
 
-  <a class="cart c4" href="yacha/">
+  <a class="cart c4" href="yacha/" data-g="yacha" data-n="3">
     <div class="label"><span>STAGE 03</span><span>3D · 스토리 격투</span></div>
     <img class="shot" src="t_yacha.jpg" alt="야차 파이트 등장인물들" width="640" height="360">
     <div class="info">
@@ -113,7 +126,7 @@ footer{text-align:center;display:grid;gap:8px;color:var(--muted);font-size:13px;
     </div>
   </a>
 
-  <a class="cart c1" href="house/">
+  <a class="cart c1" href="house/" data-g="house" data-n="1">
     <div class="label"><span>STAGE 01</span><span>3D · 방탈출</span></div>
     <img class="shot" src="t_house.jpg" alt="선배 집 탈출 게임 화면" width="640" height="360">
     <div class="info">
@@ -124,10 +137,12 @@ footer{text-align:center;display:grid;gap:8px;color:var(--muted);font-size:13px;
     </div>
   </a>
 
+  </section>
+
   <footer>
     <div>문의 <span class="mail" id="mail">hsjong20@naver.com</span><button class="copy" id="copy" type="button">복사</button></div>
     <div>새 게임은 인스타 릴스로 먼저 공개돼요.</div>
-    <div style="font-size:11px;opacity:.6">마지막 업데이트 2026.12.01</div>
+    <div style="font-size:11px;opacity:.6">마지막 업데이트 2026.12.03</div>
   </footer>
 </div>
 <script>
@@ -135,6 +150,21 @@ document.getElementById('copy').addEventListener('click',e=>{const b=e.currentTa
   const done=()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1500);};
   try{navigator.clipboard.writeText(t).then(done,()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);});}
   catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('mail'));const s=getSelection();s.removeAllRanges();s.addRange(r);}});
+</script>
+<script>
+/* 인기순 / 최신순 정렬: 플레이 수는 /api/plays (Netlify Functions) */
+(()=>{const list=document.getElementById('list');const cards=[...list.querySelectorAll('.cart')];let counts=null;let mode='pop';
+  try{mode=localStorage.getItem('aizz_sort')||'pop';}catch(e){}
+  const fmt=n=>n>=10000?(n/10000).toFixed(1).replace(/\.0$/,'')+'만':n.toLocaleString();
+  function render(){const by=mode==='pop'&&counts?(a,b)=>(counts[b.dataset.g]||0)-(counts[a.dataset.g]||0)||b.dataset.n-a.dataset.n:(a,b)=>b.dataset.n-a.dataset.n;
+    cards.sort(by).forEach((c,i)=>{list.appendChild(c);const lab=c.querySelector('.label span');let m=lab.querySelector('.medal');if(m)m.remove();
+      if(mode==='pop'&&counts&&i<3&&(counts[c.dataset.g]||0)>0){m=document.createElement('span');m.className='medal';m.textContent=['🥇','🥈','🥉'][i];lab.prepend(m);}
+      let pl=c.querySelector('.plays');if(counts){if(!pl){pl=document.createElement('span');pl.className='plays';c.querySelector('.label').lastElementChild.before(pl);}pl.textContent='▶ '+fmt(counts[c.dataset.g]||0)+'회';}});
+    document.querySelectorAll('.sb').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===mode)));
+    document.getElementById('sinfo').textContent=mode==='pop'?(counts?'플레이 수 기준':'집계 불러오는 중…'):'새 게임부터';}
+  document.querySelectorAll('.sb').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.s;try{localStorage.setItem('aizz_sort',mode);}catch(e){}render();}));
+  render();
+  fetch('/api/plays').then(r=>r.ok?r.json():Promise.reject()).then(j=>{counts=j;render();}).catch(()=>{document.getElementById('sinfo').textContent=mode==='pop'?'집계 준비 중 · 새 게임부터 표시':'새 게임부터';});})();
 </script>
 
 </body></html>

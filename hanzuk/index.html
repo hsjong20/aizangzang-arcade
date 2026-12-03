@@ -954,4 +954,5 @@ loadAll().then(models=>{MODELS=models;const names=Object.keys(models).filter(n=>
 window.__g={spawnBeast,startCrew,spawnHero,EVS,get BEAST(){return BEAST},get HERO(){return HERO},CREW,startGod,get GODT(){return GODT},GOD,onCut,NET,MP,AVS,hostStart,endMatch,W,UNITP,TANKS,HELIS,PCARS,hurt,explode,setT:t=>{target=t},PROPS,SUNT,KM,PETS,PIGEONS,HALVES,G,PEOPLE,CARS,startGame,startCut,get player(){return player},get target(){return target},findTarget,setCam:(y,p)=>{camYaw=y;camPitch=p;}};
 </script>
 
+<script>/* 플레이 수 집계 (세션당 1회) */(()=>{try{const g=location.pathname.split("/").filter(Boolean)[0];if(!g||/claude|localhost|127\.0\.0\.1|usercontent/.test(location.hostname)||location.protocol==="file:")return;const k="aizz_played_"+g;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");fetch("/api/plays?g="+g,{method:"POST",keepalive:true}).catch(()=>{});}catch(e){}})();</script>
 </body></html>

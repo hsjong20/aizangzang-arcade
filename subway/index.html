@@ -814,4 +814,5 @@ loadAll().then(models=>{MODELS=models;const roleOf=n=>{for(const [r,v] of Object
 window.__g={startLynch,lynTap,endLynch,startPhone,startSpread,startBackpack,startPreacher,endSpread,sorryFor,summonClaimant,get SPREAD_A(){return SPREAD_A;},set SPREAD_A(v){SPREAD_A=v;},RESERVE,AVATARS,hostRoom,joinRoom,hostStart,snap,startGas,startJarvan,startVendor,startCrush,EXTRA,nearFree,toggleHold,triggerRace,setLine,SPOTS,CARS,carOf,place,CAR_X,act,cam,camPos,camLook,R,S,G,PEOPLE,SEATS,startGame,claimSeat,frontSeat,get player(){return player;},endGame};
 </script>
 
+<script>/* 플레이 수 집계 (세션당 1회) */(()=>{try{const g=location.pathname.split("/").filter(Boolean)[0];if(!g||/claude|localhost|127\.0\.0\.1|usercontent/.test(location.hostname)||location.protocol==="file:")return;const k="aizz_played_"+g;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");fetch("/api/plays?g="+g,{method:"POST",keepalive:true}).catch(()=>{});}catch(e){}})();</script>
 </body></html>

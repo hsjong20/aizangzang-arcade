@@ -741,4 +741,5 @@ document.body.dataset.mode='title';toTitle();requestAnimationFrame(loop);
 window.__s={crowd:crowdReact,V,R,SEG,OBS,startRide,startBar,arrive,setPose,crash,placeAt,BS,judgeHit,TL,TRACK_LEN,pose:()=>POSE};
 </script>
 
+<script>/* 플레이 수 집계 (세션당 1회) */(()=>{try{const g=location.pathname.split("/").filter(Boolean)[0];if(!g||/claude|localhost|127\.0\.0\.1|usercontent/.test(location.hostname)||location.protocol==="file:")return;const k="aizz_played_"+g;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");fetch("/api/plays?g="+g,{method:"POST",keepalive:true}).catch(()=>{});}catch(e){}})();</script>
 </body></html>
