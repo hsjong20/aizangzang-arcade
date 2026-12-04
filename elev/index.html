@@ -168,9 +168,9 @@ function buildClip(j){const tracks=j.tr.map(t=>{const times=t.t?t.t:(t.v.length/
 function prep(n,o){const code=CODES[n];o.scale.setScalar(.01);o.traverse(c=>{if(!c.isMesh)return;c.frustumCulled=false;c.castShadow=true;c.material=(Array.isArray(c.material)?c.material:[c.material]).map(m=>{const k=(m.name.match(/(body|head|opacity|equipment)/i)||[])[1];const nm=std({roughness:.78});
   if(k==='opacity'){nm.map=TX(BASE+'m/'+code+'_opacity_color.png');nm.transparent=true;nm.alphaTest=.3;nm.depthWrite=false;nm.side=THREE.DoubleSide;}else if(k){nm.map=TX(BASE+'m/'+code+'_'+k.toLowerCase()+'_color.jpg');nm.normalMap=TX(BASE+'m/'+code+'_'+k.toLowerCase()+'_normal.jpg',1);nm.normalScale.set(.6,.6);}return nm;});if(c.material.length===1)c.material=c.material[0];});}
 function childClips(o){// children share the Bip01 rig; scale the pelvis translation so they don't float
-  const b=o.getObjectByName('Bip01');const idle=CLIPS.m_idle_neutral_01;const tr=idle&&idle.tracks.find(t=>t.name==='Bip01.position');let k=.68;
+  const b=o.getObjectByName('Bip02')||o.getObjectByName('Bip01');const pre=b&&b.name==='Bip02'?'Bip02':'Bip01';const idle=CLIPS.m_idle_neutral_01;const tr=idle&&idle.tracks.find(t=>t.name==='Bip01.position');let k=.68;
   if(b&&tr){const a=Math.hypot(tr.values[0],tr.values[1],tr.values[2]);const c=b.position.length();if(a>0&&c>0)k=c/a;}window.__childK=k;
-  for(const [n,clip] of Object.entries(CLIPS)){const cl=clip.clone();cl.tracks.forEach(t=>{if(t.name==='Bip01.position'){t.values=t.values.slice();for(let i=0;i<t.values.length;i++)t.values[i]*=k;}});CLIPC[n]=cl;}}
+  for(const [n,clip] of Object.entries(CLIPS)){const cl=clip.clone();cl.tracks.forEach(t=>{const pos=t.name==='Bip01.position';if(pre!=='Bip01')t.name=t.name.replace(/^Bip01/,pre);if(pos){t.values=t.values.slice();for(let i=0;i<t.values.length;i++)t.values[i]*=k;}});CLIPC[n]=cl;}}
 async function loadModel(n){const j=await (await fetch(BASE+'m/'+n+'.fbx.json')).json();const o=FBX.parse(Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)).buffer,BASE+'m/');prep(n,o);if(/Child/.test(n)&&!Object.keys(CLIPC).length)childClips(o);MODELS[n]=o;}
 async function loadFox(){let buf;try{const r=await fetch(BASE+'m/fox.glb');if(!r.ok)throw 0;buf=await r.arrayBuffer();if(new Uint8Array(buf.slice(0,4))[0]!==0x67)throw 0;}catch(e){const j=await (await fetch(BASE+'m/fox.json')).json();buf=Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)).buffer;}
   const gl=await new Promise((res,rej)=>new GLTFLoader().parse(buf,'',res,rej));const sc=gl.scene;const bb=new THREE.Box3().setFromObject(sc);const h=bb.max.y-bb.min.y;sc.scale.setScalar(.42/h);sc.traverse(c=>{if(c.isMesh){c.castShadow=true;c.frustumCulled=false;}});FOX={scene:sc,anims:gl.animations};}
@@ -376,10 +376,12 @@ const EVS={
     if(c===0){if(Math.random()<.6){G.kidStop=1;addMan(i,1,'초딩 단속');line('n'+n.i,'…네에 (시무룩)');}else{line('n'+n.i,'메롱~ (띡띡띡띡)');many();}}else{line('n'+n.i,'(띡띡띡띡) 히히히');many();allAwk(5);}}}};
 function evStep(dt){if(G.ev){if(G.t>=G.ev.dl)resolveEv(G.ev.ch.length-1,true);return;}if(G.t<G.evT)return;const cands=plIn().filter(i=>!G.pl[i].awkOut);if(!cands.length)return;
   let k=null;if(G.evQ&&EVS.elder.npc())k='elder';else{G.evQ=null;const ks=Object.keys(EVS).filter(k=>k!=='elder'&&EVS[k].ok());const w=ks.filter(k=>k!=='mirror'&&!(G.evDone||{})[k]);k=w.length&&Math.random()<.8?pick(w):((G.evDone.mirror||0)<2?'mirror':null);}if(!k){G.evT=G.t+3;return;}
+  let mw=null,mnm='';if(k==='mirror'){const tg0=pick(cands);const ps=G.npcs.filter(x=>x.s==='in').map(x=>['n'+x.i,NK[x.k].nm]).concat(plIn().filter(j=>j!==tg0).map(j=>['p'+j,G.names[j]]));if(!ps.length){G.evT=G.t+3;return;}[mw,mnm]=pick(ps);cands.length=0;cands.push(tg0);}
   const E=EVS[k];const n=E.npc?E.npc():null;if(E.npc&&!n)return;if(k==='elder')G.evQ=null;G.evDone[k]=(G.evDone[k]||0)+1;const tg=pick(cands);const ch=E.ch.map(c=>typeof c==='function'?c(n):c);
-  G.ev={id:(G.evId=(G.evId||0)+1),k,tg,n:n?n.i:0,q:E.q(n),ch,dl:G.t+4.8};if(G.pl[tg].ph){G.ev.dl=G.t+1.4;G.ev.phone=1;}fx('ev',{id:G.ev.id,tg,q:G.ev.q,ch,dur:G.ev.dl-G.t});}
+  G.ev={id:(G.evId=(G.evId||0)+1),k,tg,n:n?n.i:0,q:E.q(n),ch,dl:G.t+4.8,w:mw};if(mw){const c=mnm.charCodeAt(mnm.length-1);G.ev.q=`🪞 거울 속 ${mnm}${c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와'} 눈이 딱 마주쳤다…`;fx('look',{w:mw,at:'p'+tg,dur:5});fx('look',{w:'p'+tg,at:mw,dur:1.6});}if(G.pl[tg].ph){G.ev.dl=G.t+1.4;G.ev.phone=1;}fx('ev',{id:G.ev.id,tg,q:G.ev.q,ch,dur:G.ev.dl-G.t});}
 function resolveEv(c,timeout){const e=G.ev;if(!e)return;G.ev=null;G.evT=G.t+rnd(3.5,6.5);const E=EVS[e.k];const n=e.n?G.npcs.find(x=>x.i===e.n):null;fx('evEnd',{id:e.id});if(E.npc&&!n)return;
-  c=clamp(c,0,e.ch.length-1);if(timeout&&e.phone)fx('sayg',{tx:`(${G.names[e.tg]}: 폰 보느라 못 들었다)`});E.res(c,e.tg,n);}
+  c=clamp(c,0,e.ch.length-1);if(e.k==='mirror'&&e.w){if(c===0)fx('look',{w:e.w,at:null,dur:0});else if(c===1){line(e.w,'(살짝 목례)');fx('look',{w:e.w,at:'p'+e.tg,dur:1.2});fx('look',{w:'p'+e.tg,at:e.w,dur:1.2});}else{fx('look',{w:e.w,at:'p'+e.tg,dur:3.5});fx('look',{w:'p'+e.tg,at:e.w,dur:3.5});setTimeout(()=>{if(!G.ended)line(e.w,pick(['…뭐요?','(당황해서 눈을 피한다)','…저 아세요?']));},900);}}
+  if(timeout&&e.phone)fx('sayg',{tx:`(${G.names[e.tg]}: 폰 보느라 못 들었다)`});E.res(c,e.tg,n);}
 /* ---------- end + scoring ---------- */
 function endRound(){if(G.ended)return;G.ended=true;const res=G.pl.map((p,i)=>{const arr=p.outT||G.t;let ts;
     if(G.mode==='down')ts=arr<=G.dl?40:Math.max(0,40-(arr-G.dl)*2);else{const ideal=Math.abs(p.dest-G.start)/SPD+8;ts=Math.max(0,40-Math.max(0,arr-ideal)*1.1);}
@@ -411,6 +413,7 @@ function localFx(k,a){const mi=me();
   else if(k==='pooSafe'){if(a.i===mi){msg('🚽 세이프!!!');tone(523,523,.12,.2,'square');tone(659,659,.12,.2,'square',.12);tone(784,784,.12,.2,'square',.24);tone(1046,1046,.4,.2,'square',.36);}}
   else if(k==='pooStairs'){if(a.i===mi)msg(a.ok?'🚽 계단 화장실 세이프!':'💩 비상계단에서…');else if(!a.ok)say('(비상계단 쪽에서 비명이…)',2000);}
   else if(k==='pooEnd'){humOn(false);G.cloudAt=a.tg;const P=personOf(a.tg);if(a.tg[0]==='n'&&P)G.pooNm=P.label;setTimeout(()=>{noise(1.6,110,'lowpass',1);tone(90,40,1.4,.5,'sawtooth');msg(a.tg==='p'+mi?'💩 쌌다…':'💩 …누가 쌌다');G.cloud=.01;const P2=personOf(a.tg);if(P2)dropPoo(P2);},500);}
+  else if(k==='look'){const P=personOf(a.w);if(P)P.look=a.at?{at:a.at,until:performance.now()/1000+a.dur}:null;}
   else if(k==='ev')showEv(a);else if(k==='evEnd'){if(curEv&&curEv.id===a.id)hideEv();}}
 /* event card */
 let curEv=null;function showEv(a){if(a.tg!==me())return;curEv=a;$('evQ').textContent=a.q;$('evB').innerHTML='';a.ch.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=()=>{if(!curEv)return;const id=curEv.id;hideEv();if(isClient())toHostIn({b:'ch',c:i,id});else if(G.ev&&G.ev.id===id)resolveEv(i);};$('evB').appendChild(b);});
@@ -440,6 +443,9 @@ function updPeople(dt){PEOPLE.forEach(P=>{if(P.target){const goal=P.via||P.targe
       if(d>.05){pt.yaw=Math.atan2(tx-pt.pos.x,tz-pt.pos.z);pt.pos.x+=(tx-pt.pos.x)*Math.min(1,dt*4);pt.pos.z+=(tz-pt.pos.z)*Math.min(1,dt*4);pt.play('Walk');}else if(pt.cn==='Walk'&&!pt.wag){pt.play('Survey');pt.yaw=0;}
       pt.root.position.copy(pt.pos);pt.root.rotation.y=pt.yaw;pt.root.visible=P.root.visible;pt.mixer.update(dt);}});
   updAvatars(dt);
+  const nowS=performance.now()/1000;PEOPLE.forEach(P=>{if(P.target||P.leaving||P.ck==='walk'||P.ck==='run')return;const isAv=AV.indexOf(P)>=0;let want=null;
+    if(P.look&&nowS<P.look.until){const T=personOf(P.look.at);if(T)want=Math.atan2(T.pos.x-P.pos.x,T.pos.z-P.pos.z);}else{if(P.look)P.look=null;if(!isAv)want=0;}
+    if(want!==null){let d=want-P.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));P.yaw+=d*Math.min(1,dt*6);P.root.rotation.y=P.yaw;}});
   NV.forEach(v=>{const P=v.P;const poo=G.poo&&G.poo.tg==='n'+v.n.i&&!G.poo.done;if(!P.target&&!P.leaving){const want=poo?'squirm':NK[v.n.k].an;if(P.ck!==want)act(P,want);P.rest=want;}});}
 /* player avatars: local control for me, smoothed network positions for others */
 const myPos=V();let mvSendT=0,exitSent=false,nearPanel=false,stepT=0;const PANEL_XZ=[.72,-.05];
