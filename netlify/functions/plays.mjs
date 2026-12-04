@@ -1,6 +1,6 @@
 // 오락실 플레이 수 카운터 (Netlify Functions + Netlify Blobs)
 import { getStore } from "@netlify/blobs";
-const GAMES = ["house", "yacha", "jazz", "subway", "hanzuk", "cafe"];
+const GAMES = ["house", "yacha", "jazz", "subway", "hanzuk", "cafe", "elev"];
 export default async (req) => {
   const store = getStore({ name: "plays", consistency: "strong" });
   const url = new URL(req.url);
