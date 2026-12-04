@@ -90,7 +90,7 @@ button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 <div id="ovTitle" class="ov"><div class="pnl">
   <div class="sub">○○아파트 3호기 CCTV</div>
   <h1 class="logo">엘베<br>눈치게임</h1>
-  <p>출근길엔 1층까지, 퇴근길엔 우리 집까지.<br>강아지, 유모차, 초딩, 할아버지, 부부싸움, 배달 라이더…<br>오늘은 누가 탈까. 그리고… 오늘은 누구 배가 아플까.</p>
+  <p>아파트 엘리베이터에서 보내는 하루: 🏢 출근 → 🏠 퇴근 → 🏪 밤 편의점 → 🍜 야식 귀가.<br>강아지, 유모차, 초딩, 할아버지, 부부싸움, 배달 라이더…<br>오늘은 누가 탈까. 그리고… 오늘은 누구 배가 아플까.</p>
   <div id="loadBox"><div id="loadBarW"><div id="loadBar"></div></div><p id="loadTxt">이웃 주민 불러오는 중…</p></div>
   <div class="menu"><button class="pri" id="soloBtn" type="button" disabled>🛗 혼자 타기</button><button id="multiBtn" type="button" disabled>👥 같이 타기 (2~4명)</button></div>
   <p style="font-size:13px">🕹 조이스틱/WASD로 엘베 안을 걸어 다니기 · 버튼판 앞에서 🛗 누르기(E)<br>내 층에서 문 열리면 직접 걸어 나가기 · 문 앞에 서 있으면 문이 안 닫힘<br>같은 층 버튼 두 번 = 취소 · ◀|▶ 열림 · ▶|◀ 닫힘<br>뛰어오는 사람에게 열림 = 매너 ↑ · 타는 사람 앞에서 닫힘 = 매너 ↓<br>📱 폰 보기 = 어색함 ↓ 대신 말 걸면 못 들음<br>PC: WASD/방향키 이동 · E 버튼판 · O 열림 · C 닫힘 · P 폰 · Space 참기</p>
@@ -209,8 +209,16 @@ const NK={dog:{nm:'견주',m:'Female_Adult_08',col:'#c0782a',bt:1.5,an:'idle',pe
   wife:{nm:'아내',m:'Female_Adult_11',col:'#a85a3a',bt:1.3,an:'idle'},
   rider:{nm:'배민 라이더',m:'Delivery_Male_01',col:'#1aa8a3',bt:.8,an:'phone',box:1},
   guard:{nm:'경비원',m:'Security_Male_01',col:'#2a3448',bt:1.2,an:'idle'},
-  office:{nm:'직장인',m:'Business_Male_01',col:'#444',bt:1.1,an:'phone'}};
-const GROUPS=['dog','baby','kid','girl','student','gramp','gran','couple','rider','guard','office'];
+  office:{nm:'직장인',m:'Business_Male_01',col:'#444',bt:1.1,an:'phone'},
+  drunk:{nm:'취객 아저씨',m:'Male_Adult_09',col:'#b8402a',bt:2.2,an:'squirm',slow:1}};
+const GROUPS=['dog','baby','kid','girl','student','gramp','gran','couple','rider','guard','office','drunk'];
+/* one apartment day = 4 rides; getting off just moves you on to the next part of the day */
+const RIDES=[{mode:'down',ic:'🏢',nm:'출근길',goal:'1층 → 버스',clock:7*60+52,pool:['student','girl','kid','office','guard','rider','gramp','dog'],light:0xfff4e0,li:6,dlTx:'버스'},
+  {mode:'up',ic:'🏠',nm:'퇴근길',goal:'우리 집',clock:18*60+52,pool:['dog','baby','couple','gramp','gran','rider','kid','girl','office'],light:0xffe2b8,li:5},
+  {mode:'down',ic:'🏪',nm:'밤 편의점',goal:'1층 → 편의점',clock:23*60+14,pool:['drunk','rider','dog','couple','office','guard','student'],light:0xc8d4ff,li:3,dlTx:'편의점 마감'},
+  {mode:'up',ic:'🍜',nm:'야식 들고 귀가',goal:'우리 집',clock:23*60+31,pool:['drunk','rider','couple','dog','guard','student'],light:0xc8d4ff,li:3}];
+const DAY={ride:0,tot:[],titles:[],homes:[],rumor:-1,log:[]};
+function newDay(n){DAY.ride=0;DAY.tot=Array(n).fill(0);DAY.titles=Array.from({length:n},()=>[]);DAY.rumor=-1;DAY.log=[];DAY.homes=shuffle(Array.from({length:14},(_,i)=>i+7)).slice(0,n);}
 // cabin standing slots (x,z); players take 0..3
 const SL=[[-.55,-.6],[.55,-.6],[0,-.66],[-.15,-.22],[-.68,-.12],[.6,.4],[.25,.22],[-.25,.38],[-.62,.32],[.25,-.3]];
 /* ---------- state ---------- */
@@ -219,7 +227,7 @@ const G={};let mode='title',paused=false;
 const NET={on:false,host:false,mq:null,slot:0,names:['','','',''],conns:[null,null,null,null],code:'',base:'',cid:'',lastHost:0,tick:null,myIdx:0};
 const isClient=()=>NET.on&&!NET.host;const me=()=>NET.on?NET.myIdx:0;const myPl=()=>G.pl&&G.pl[me()];
 const BEST='elevnc_best';const getBest=()=>{try{return JSON.parse(localStorage.getItem(BEST)||'null');}catch(e){return null;}};
-function showBest(){const b=getBest();$('best').textContent=b?`최고 점수 ${b.best} · 모은 칭호 ${(b.titles||[]).length}개`:'기록 없음';}
+function showBest(){const b=getBest();$('best').textContent=b?`하루 최고 점수 ${b.best} · 모은 칭호 ${(b.titles||[]).length}개`:'기록 없음';}
 /* audio */
 let AC=null,MG=null;function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.7;MG.connect(AC.destination);}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
 function tone(f0,f1,d,v=.2,type='sine',delay=0){if(!ac())return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.02);}
@@ -265,28 +273,30 @@ function hostPress(b,who,a){const pl=G.pl[who];if(!pl||G.ended)return;const now=
   G.lastPress[f]=now;}
 /* ---------- round setup (host) ---------- */
 let NID=1;
-function availGroups(){return GROUPS.filter(g=>g==='couple'?(MODELS[NK.hus.m]&&MODELS[NK.wife.m]):MODELS[NK[g].m]&&(g!=='dog'||FOX));}
+function availGroups(){const R=RIDES[DAY.ride]||RIDES[0];const all=GROUPS.filter(g=>g==='couple'?(MODELS[NK.hus.m]&&MODELS[NK.wife.m]):MODELS[NK[g].m]&&(g!=='dog'||FOX));const a=all.filter(g=>R.pool.includes(g));return a.length>=3?a:all;}
 function freeSlot(){if(G.npcs.filter(n=>n.s!=='exit').length+G.pl.filter(p=>!p.out).length>=8)return -1;const used=new Set(G.npcs.filter(n=>n.s!=='exit'&&n.s!=='run').map(n=>n.l));G.pl.forEach(p=>{if(p.out)return;let bi=0,bd=9;SL.forEach((q,k)=>{const d=Math.hypot(q[0]-p.x,q[1]-p.z);if(d<bd){bd=d;bi=k;}});used.add(bi);SL.forEach((q,k)=>{if(Math.hypot(q[0]-p.x,q[1]-p.z)<.38)used.add(k);});});const order=[4,5,9,6,7,8,3,2,1,0];for(const s of order)if(!used.has(s))return s;return -1;}
 function spawnGroup(g,dest,from,s){const ks=g==='couple'?['hus','wife']:[g];const out=[];const gid=NID;
   for(const k of ks){const sl=freeSlot();if(sl<0)break;const n={i:NID++,k,d:dest,f:from,s,tm:s==='board'?NK[k].bt:0,l:sl,g:gid};G.npcs.push(n);out.push(n);}return out;}
 function setupRound(n,names,cfg){NID=1;G.rid=(G.rid||0)+1;
   Object.assign(G,{t:0,lit:new Set(),lastPress:{},door:1,doorState:'open',dwell:4,handled:true,dir:0,stops:0,npcs:[],calls:new Map(),ended:false,endT:0,ev:null,evT:4,evQ:null,poo:null,lastOpen:null,lastClose:null,exiting:0,pooDone:false,cloud:0,cloudAt:null,kidStop:0,babyCalm:0,pinchT:0,bt:0,evDone:{},lateLine:null,pooNm:null});
-  G.mode=cfg.mode;G.start=cfg.start;G.pos=cfg.start;G.floor=cfg.start;G.dl=cfg.dl;G.n=n;G.names=names;
+  G.mode=cfg.mode;G.ride=cfg.ride??DAY.ride;G.start=cfg.start;G.pos=cfg.start;G.floor=cfg.start;G.dl=cfg.dl;G.n=n;G.names=names;
   G.pl=names.map((nm,i)=>({nm,sl:[2,0,1,3][i],x:SL[[2,0,1,3][i]][0],z:SL[[2,0,1,3][i]][1],dest:cfg.dests[i],man:0,awk:cfg.mode==='down'?18:12,awkSum:0,out:0,outT:0,why:'',ph:false,closes:0,extra:0,helped:0,dog:0,awkOut:0,hi:0,pooed:0,pooSafe:0}));
   G.pooAt=cfg.pooAt||0;}
-function hostNewRound(n,names){const md=(G.nextMode||(Math.random()<.5?'down':'up'));G.nextMode=md==='down'?'up':'down';
+function hostNewRound(n,names){if(DAY.tot.length!==n)newDay(n);const md=RIDES[DAY.ride].mode;
   const groups=availGroups();let cfg;
-  if(md==='down'){const st=14+Math.floor(Math.random()*7);cfg={mode:'down',start:st,dests:names.map(()=>1)};
+  if(md==='down'){const st=Math.max(...DAY.homes);cfg={mode:'down',start:st,dests:names.map(()=>1)};
     const fl=shuffle(Array.from({length:st-2},(_,i)=>i+2)).slice(0,4+Math.floor(Math.random()*2)).sort((a,b)=>b-a);
-    cfg.dl=+((st-1)/SPD+fl.length*4.6+9).toFixed(1);cfg.pooAt=Math.random()<.75?rnd(7,15):0;setupRound(n,names,cfg);
+    cfg.dl=+((st-1)/SPD+fl.length*4.6+9).toFixed(1);cfg.pooAt=pooRoll();setupRound(n,names,cfg);
     const gs=shuffle(groups.slice());const inside=gs.pop();spawnGroup(inside,inside==='rider'||inside==='guard'?2+Math.floor(Math.random()*(st-3)):1,st,'in');
     fl.forEach(f=>{const g=gs.length?gs.pop():pick(groups);G.calls.set(f,{g,d:(g==='rider'||g==='guard')&&f>3?2+Math.floor(Math.random()*(f-2)):1});});}
-  else{const ds=shuffle(Array.from({length:14},(_,i)=>i+7)).slice(0,n);cfg={mode:'up',start:1,dests:ds,dl:0,pooAt:Math.random()<.75?rnd(7,14):0};setupRound(n,names,cfg);
+  else{const ds=DAY.homes.slice();cfg={mode:'up',start:1,dests:ds,dl:0,pooAt:pooRoll()};setupRound(n,names,cfg);
     const gs=shuffle(groups.slice());for(let k=0;k<2&&gs.length;k++){const g=gs.pop();spawnGroup(g,2+Math.floor(Math.random()*19),1,'in');}
     const mx=Math.max(...ds);const fl=shuffle(Array.from({length:Math.max(1,mx-3)},(_,i)=>i+2)).slice(0,2+Math.floor(Math.random()*2));fl.forEach(f=>{const g=gs.length?gs.pop():pick(groups);G.calls.set(f,{g,d:clamp(f+2+Math.floor(Math.random()*8),f+1,20)});});}
   G.npcs.forEach(nn=>{if(nn.d!==G.floor)G.lit.add(nn.d);});if(md==='down')G.lit.add(1);
   return cfg;}
 /* ---------- simulation (host) ---------- */
+function pooRoll(){// at least one 급똥 per day, never two in a row
+  const had=DAY.log.some(l=>l.poo);const left=RIDES.length-DAY.ride;const last=DAY.log.length&&DAY.log[DAY.log.length-1].poo;if(last)return 0;return (!had&&left===1)||Math.random()<.45?rnd(7,14):0;}
 function inCabin(){return G.npcs.filter(n=>n.s==='in'||n.s==='board');}
 function hasK(k){return G.npcs.find(n=>n.k===k&&n.s==='in');}
 function plIn(){return G.pl.map((p,i)=>i).filter(i=>!G.pl[i].out);}
@@ -336,6 +346,8 @@ function npcBehaviors(dt){G.bt-=dt;if(G.bt>0)return;G.bt=1;
   const o=hasK('office');if(o&&Math.random()<.14){line('n'+o.i,pick(['(큰 소리로) 네 부장님~ 네네~ 지금 가고 있습니다~','아 그 건은요~ 제가 어제 메일 드렸는데~','네? 지금요? 아 네…']));allAwk(5);}
   if(hasK('student')&&Math.random()<.1){fx('sayg',{tx:'(고등학생 이어폰에서 노래가 새어 나온다 ♪)'});allAwk(3);}
   const b=hasK('baby');if(b&&!G.babyCalm&&Math.random()<.06){fx('cry');line('n'+b.i,'아이고 왜 그래~ 쉬~');allAwk(10);}
+  const dk=hasK('drunk');if(dk&&Math.random()<.22){line('n'+dk.i,pick(['(딸꾹) 어이~ 젊은이~','우리 때는 말이야~ (딸꾹)','몇 층이더라… (아무 버튼 꾹)','(흥얼흥얼) 사랑을 했다~ 우리가 만나~']));allAwk(5);if(Math.random()<.35){const f=clamp(G.floor+(G.mode==='down'?-1:1)*(1+Math.floor(Math.random()*4)),1,20);if(f!==G.floor){G.lit.add(f);fx('pop');}}}
+  if(DAY.rumor>=0&&G.pl[DAY.rumor]&&!G.pl[DAY.rumor].out&&Math.random()<.1){const ns=G.npcs.filter(n=>n.s==='in');if(ns.length){const n=pick(ns);line('n'+n.i,pick(['(속닥) 저 사람이야… 아까 3호기…','(코 막음) …','어머 그 영상 그분 아니에요?','(조용히 한 발짝 멀어진다)']));addAwk(DAY.rumor,9);}}
   const gr=hasK('girl');if(gr&&Math.random()<.06){line('n'+gr.i,pick(['안녕하세요! (꾸벅)','(거울 보며 브이)','엄마가 모르는 사람이랑 말하지 말랬는데…']));}}
 function playersStep(dt){const crowd=inCabin().length;const pin=plIn().length;G.pl.forEach((p,i)=>{if(p.out)return;const others=crowd+pin-1;let r=(.1+.06*Math.min(6,others))*(p.ph?.3:1)*(G.door>.5?.6:1);if(G.poo&&G.poo.tg==='p'+i&&!G.poo.done)r*=.4;p.awk=clamp(p.awk+r*dt,0,100);p.awkSum+=p.awk*dt;
   if(p.awk>=100&&!p.awkOut){p.awkOut=1;fx('awkOut',{i});}});}
@@ -359,6 +371,7 @@ const EVS={
   couple:{ok:()=>hasK('hus')&&hasK('wife'),npc:()=>hasK('wife'),q:()=>'💢 부부싸움 중… 아내: "이거 제 말이 맞죠? 그쵸?" (나를 본다)',ch:['아내 편','남편 편','못 들은 척'],res:(c,i)=>{const h=hasK('hus'),w=hasK('wife');if(c===0){if(h)line('n'+h.i,'…(나를 노려본다)');addAwk(i,15);}else if(c===1){if(w)line('n'+w.i,'하! 남자들은 다 똑같아');addAwk(i,15);}else{addAwk(i,8);if(w)line('n'+w.i,'…(침묵)');}}},
   rider:{ok:()=>hasK('rider')&&G.doorState==='open',npc:()=>hasK('rider'),q:()=>'🛵 라이더: "저 죄송한데 닫힘 좀… (배달 늦었어요)"',ch:['닫힘 눌러주기','모른 척'],res:(c,i,n)=>{if(c===0){hostPress('close',i);addMan(i,1,'라이더 도움');line('n'+n.i,'감사합니다!!');}else{addAwk(i,6);line('n'+n.i,'(한숨)');}}},
   guard:{ok:()=>{const g=hasK('guard');return g&&!g.hi;},npc:()=>hasK('guard'),q:()=>'👮 경비원: "안녕하세요~ 오늘 많이 춥죠?"',ch:['네~ 안녕하세요! (인사)','(목례만)'],res:(c,i,n)=>{n.hi=1;if(c===0){addMan(i,2,'인사성');G.pl[i].hi=1;addAwk(i,-8);line('n'+n.i,'허허 인사성 밝네~ 몇 호 살아요?');}else addAwk(i,5);}},
+  drunk:{ok:()=>hasK('drunk'),npc:()=>hasK('drunk'),q:()=>'🍺 취객: "어이~ 몇 층 살아~? 우리 친구하자~ (술 냄새)"',ch:['"네~ 들어가세요~"','📱 폰 보는 척','"…저 이번에 내려요"'],res:(c,i,n)=>{if(c===0){addMan(i,1,'어른 공경');addAwk(i,6);line('n'+n.i,'허허 착하네~ 우리 아들 같네~ (어깨동무 시도)');}else if(c===1){addAwk(i,-3);line('n'+n.i,'요즘 것들은 폰만 봐~ (딸꾹)');}else{addAwk(i,-8);line('n'+n.i,'어~ 잘 가~ 조심히 가~ (안 내리는 거 봄)');addAwk(i,14);}}},
   kid:{ok:()=>hasK('kid')&&!G.kidStop,npc:()=>hasK('kid'),q:()=>'🧒 초딩이 버튼을 전부 누르려고 손을 뻗는다!',ch:['"얘야~ 그러면 안 돼"','그냥 둔다'],res:(c,i,n)=>{const dir=G.mode==='down'?-1:1;const many=()=>{for(let k=1;k<=4;k++){const f=clamp(G.floor+dir*k*2,1,20);if(f!==G.floor)G.lit.add(f);}fx('pop');};
     if(c===0){if(Math.random()<.6){G.kidStop=1;addMan(i,1,'초딩 단속');line('n'+n.i,'…네에 (시무룩)');}else{line('n'+n.i,'메롱~ (띡띡띡띡)');many();}}else{line('n'+n.i,'(띡띡띡띡) 히히히');many();allAwk(5);}}}};
 function evStep(dt){if(G.ev){if(G.t>=G.ev.dl)resolveEv(G.ev.ch.length-1,true);return;}if(G.t<G.evT)return;const cands=plIn().filter(i=>!G.pl[i].awkOut);if(!cands.length)return;
@@ -374,7 +387,9 @@ function endRound(){if(G.ended)return;G.ended=true;const res=G.pl.map((p,i)=>{co
     let title='😐 평범한 이웃';if(p.pooed===1)title='💩 3호기의 전설';else if(p.pooed===2)title='💩 비상계단의 전설';else if(p.pooSafe)title='🚽 기적의 생존자';else if(p.why==='poo')title='👃 목격자';else if(p.awkOut)title='🏃 어색사 → 계단 러버';else if(p.closes>=4&&p.man<0)title='😈 닫힘 버튼 빌런';else if(p.helped>=2)title='😇 열림 천사';else if(p.man>=6)title='🙇 엘베 매너왕';else if(p.dog)title='🐕 댕댕이 친구';else if(G.mode==='down'&&arr>G.dl)title='⏰ 지각생';else if(p.hi)title='👋 인사성 갑';else if(p.extra>=3)title='🤡 층 버튼 장난꾼';
     return {i,nm:p.nm,sc,title,man:p.man,pooed:p.pooed,late:G.mode==='down'&&arr>G.dl,awk:Math.min(100,Math.round(avgAwk))};});
   const pooTg=G.poo?G.poo.tg:null;let pooNpc=null;if(pooTg&&pooTg[0]==='n'){const n=G.npcs.find(n=>'n'+n.i===pooTg);pooNpc=n?NK[n.k].nm:(G.pooNm||'누군가');}
-  const pk={res,mode:G.mode,pooTg,pooDone:G.poo?G.poo.done:null,pooNpc};
+  res.forEach(r=>{DAY.tot[r.i]=(DAY.tot[r.i]||0)+r.sc;(DAY.titles[r.i]=DAY.titles[r.i]||[]).push(r.title);});
+  const pooP=pooTg&&pooTg[0]==='p'&&G.poo.done==='poo'?+pooTg.slice(1):-1;DAY.log.push({poo:!!pooTg});if(pooP>=0)DAY.rumor=pooP;
+  const pk={res,mode:G.mode,pooTg,pooDone:G.poo?G.poo.done:null,pooNpc,ride:G.ride,last:G.ride>=RIDES.length-1,tot:DAY.tot.slice(),titles:DAY.titles.map(a=>a.slice()),rumor:DAY.rumor};
   if(NET.on&&NET.host)pubAll({t:'end',s:0,...pk});const rid=G.rid;setTimeout(()=>{if(G.rid===rid)showRes(pk);},1400);}
 /* ---------- fx (host broadcasts; everyone renders) ---------- */
 function fx(k,a){a=a||{};if(NET.on&&NET.host)pubAll({t:'fx',s:0,k,a});localFx(k,a);}
@@ -472,31 +487,45 @@ function updWorld(dt){const off=G.door*.53;DL.position.x=-.275-off;DR.position.x
   $('bOpen').classList.toggle('hot',G.doorState==='opening');$('pdF').textContent=fl;$('pdA').textContent=G.doorState==='moving'?(G.dir>0?'▲':'▼'):'';$('pdS').textContent=G.doorState==='moving'?'':G.door>.5?'열림':G.doorState==='closing'?'닫힘…':'';
   humOn(mode==='play'&&G.doorState==='moving'&&!G.ended);
   if(p){$('gAwk').style.width=p.awk+'%';$('gAwk').style.background=p.awk>80?'#d83a8a':'#8a6ad8';$('gAwkT').textContent=`어색함 ${Math.floor(p.awk)}%`;$('manner').textContent=`매너 ${p.man>=0?'+':''}${p.man}`;
-    const mt=G.mode==='down'?`🏢 출근길 — 1층까지<small>${p.out?(p.why==='poo'?'…':'도착 완료'):`버스까지 ${Math.max(0,Math.ceil(G.dl-G.t))}초${G.t>G.dl?' · 지각 중…':''}`}</small>`:`🏠 퇴근길 — ${p.dest}층 우리 집<small>${p.out?(p.why==='poo'?'…':'도착 완료'):`${G.floor}층 → ${p.dest}층`}</small>`;if($('mission').dataset.h!==mt){$('mission').dataset.h=mt;$('mission').innerHTML=mt;}
+    const RR=RIDES[G.ride]||RIDES[0];const mt=G.mode==='down'?`<span style="font-size:.75em">${G.ride+1}/${RIDES.length}</span> ${RR.ic} ${RR.nm} — 1층까지<small>${p.out?(p.why==='poo'?'…':'도착 완료 · 다른 사람 기다리는 중'):`${RR.dlTx}까지 ${Math.max(0,Math.ceil(G.dl-G.t))}초${G.t>G.dl?' · 지각 중…':''}`}</small>`:`<span style="font-size:.75em">${G.ride+1}/${RIDES.length}</span> ${RR.ic} ${RR.nm} — ${p.dest}층 우리 집<small>${p.out?(p.why==='poo'?'…':'도착 완료 · 다른 사람 기다리는 중'):`${G.floor}층 → ${p.dest}층`}</small>`;if($('mission').dataset.h!==mt){$('mission').dataset.h=mt;$('mission').innerHTML=mt;}
     const pooMe=!!(G.poo&&G.poo.tg==='p'+me()&&!G.poo.done&&!p.out);$('gPooW').hidden=!pooMe;$('gClW').hidden=!pooMe;$('clench').hidden=!pooMe;
     if(pooMe){$('gPoo').style.width=G.poo.g+'%';$('gPoo').style.background=G.poo.g>80?'#c8301a':'#8a5a2a';$('gPooT').textContent=`💩 급똥 ${Math.floor(G.poo.g)}%`;$('gCl').style.width=(G.poo.st*100)+'%';}else if(clMine)setClench(false);
     $('phoneBtn').classList.toggle('on',!!p.ph);$('phoneBtn').hidden=!!p.out;$('joy').hidden=!!p.out;
     $('useBtn').hidden=!nearPanel||panelOpen||!!p.out;if(panelOpen&&(!AV[me()]||Math.hypot(myPos.x-PANEL_XZ[0],myPos.z-PANEL_XZ[1])>.8||p.out))openPanel(false);panelBase.material.emissive.setHex(nearPanel?0x335577:0);
     $('exitHint').hidden=!(G.door>.6&&G.floor===p.dest&&!p.out&&!exitSent);}
   $('fhF').textContent=fl;$('fhA').textContent=G.doorState==='moving'?(G.dir>0?'▲ ':'▼ '):'';
-  const sec=Math.floor(G.t||0);const base=G.mode==='down'?8*60+38:18*60+52;const mm=base+Math.floor(sec/60);$('cctvT').textContent=`2026-12-03 ${String(Math.floor(mm/60)).padStart(2,'0')}:${String(mm%60).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  const sec=Math.floor(G.t||0);const base=(RIDES[G.ride]||RIDES[0]).clock;const mm=base+Math.floor(sec/60);$('cctvT').textContent=`2026-12-03 ${String(Math.floor(mm/60)).padStart(2,'0')}:${String(mm%60).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
   if(G.cloud>0){G.cloud=Math.min(1.2,G.cloud+dt*.4);const P=personOf(G.cloudAt);if(P)cloud.position.set(P.pos.x,.9,P.pos.z);cloud.scale.setScalar(.3+G.cloud*1.3);cloud.material.opacity=Math.min(.32,G.cloud*.3);}else cloud.material.opacity=0;}
 /* ---------- flow ---------- */
 function setMode(m){mode=m;document.body.dataset.mode=m;}
 function begin(){$('ovTitle').hidden=true;clearPoos();exitSent=false;openPanel(false);MV.jx=MV.jz=0;$('joyK').style.transform='';$('ovRes').hidden=true;$('ovLobby').hidden=true;hideEv();setMode('play');ac();setupAvatars();const mp=myPl();myPos.set(mp.x,0,mp.z);clMine=false;$('clench').classList.remove('on');$('mission').dataset.h='';
-  const p=myPl();msg(G.mode==='down'?'출근길 🏢':'퇴근길 🏠');say(G.mode==='down'?`${G.start}층에서 1층으로. 버스 놓치지 마세요! (1층은 이미 눌려 있음)`:`1층 로비에서 ${p.dest}층 우리 집으로. 오른쪽 벽 버튼판으로 가서 ${p.dest}층을 누르세요!`,3200);}
-function startSolo(){NET.on=false;hostNewRound(1,['나']);begin();}
-function showRes(pk){setMode('result');humOn(false);hideEv();const mi=me();const res=pk.res.slice().sort((a,b)=>b.sc-a.sc);const mine=pk.res[mi];const g=mine.sc>=95?'S':mine.sc>=75?'A':mine.sc>=55?'B':mine.sc>=35?'C':mine.sc>=15?'D':'F';
-  const pooLine=pk.pooTg?(pk.pooTg[0]==='n'?`오늘의 급똥러: ${esc(pk.pooNpc)} (이웃 주민)${pk.pooDone==='poo'?' — 결국…':''}`:`오늘의 급똥러: ${esc(G.names[+pk.pooTg.slice(1)])}${pk.pooDone==='poo'?' 💩':pk.pooDone==='safe'?' 🚽 세이프':pk.pooDone==='stairs'?' (계단으로 뛰쳐나감)':''}`):'오늘은 아무도 배가 아프지 않았다.';
-  let html=`<div class="grade">${g}</div><h2>${esc(mine.title)}</h2><p>${mine.pooed?'💩 …':pk.mode==='down'?(mine.late?'⏰ 버스 놓침…':'🚌 버스 탑승 성공'):'🏠 귀가 완료'} · 매너 ${mine.man>=0?'+':''}${mine.man} · 평균 어색함 ${mine.awk}%</p><div class="line">${pooLine}</div>`;
-  if(res.length>1)html+=`<div class="res">${res.map((r,k)=>`<div class="${r.i===mi?'me':''}"><span>${['🥇','🥈','🥉','4'][k]||''}</span><span>${esc(r.nm)}<small>${esc(r.title)}</small></span><b class="sc">${r.sc}</b></div>`).join('')}</div>`;else html+=`<div class="res"><div class="me"><span>점수</span><span></span><b class="sc">${mine.sc}</b></div></div>`;
-  const b=getBest()||{best:0,titles:[]};b.best=Math.max(b.best||0,mine.sc);b.titles=[...new Set([...(b.titles||[]),mine.title])];try{localStorage.setItem(BEST,JSON.stringify(b));}catch(e){}
-  html+=`<div class="menu"><button class="pri" id="rAgain" type="button">${NET.on&&!NET.host?'방장이 다시 시작하면 시작돼요':'한 번 더 타기'}</button><button id="rTitle" type="button">${NET.on?'방 나가기':'타이틀로'}</button></div>`;
-  $('resBox').innerHTML=html;$('ovRes').hidden=false;$('rAgain').disabled=NET.on&&!NET.host;$('rAgain').onclick=()=>{if(NET.on)hostStart();else startSolo();};$('rTitle').onclick=toTitle;}
+  const p=myPl();const RR=RIDES[G.ride]||RIDES[0];hl.color.setHex(RR.light);hl.intensity=RR.li;L1.color.setHex(RR.light===0xc8d4ff?0xf0f2ff:0xfff2dc);msg(`${RR.ic} ${RR.nm}`);if(DAY.rumor===me()&&G.ride>0)setTimeout(()=>say('(…아까 그 일, 벌써 단톡방에 퍼진 것 같다)',2600),3300);say(G.mode==='down'?`${G.start}층에서 1층으로. ${RR.dlTx} 놓치지 마세요! (1층은 이미 눌려 있음)`:`1층 로비에서 ${p.dest}층 우리 집으로. 오른쪽 벽 버튼판으로 가서 ${p.dest}층을 누르세요!`,3200);}
+function startSolo(){NET.on=false;newDay(1);hostNewRound(1,['나']);begin();}
+function nextRide(){if(NET.on){if(NET.host)hostStart(true);return;}DAY.ride++;hostNewRound(1,['나']);begin();}
+let interT=null;
+function showRes(pk){setMode('result');humOn(false);hideEv();clearInterval(interT);const mi=me();const mine=pk.res[mi];const R=RIDES[pk.ride]||RIDES[0];
+  const pooLine=pk.pooTg?(pk.pooTg[0]==='n'?`이번 급똥러: ${esc(pk.pooNpc)} (이웃 주민)${pk.pooDone==='poo'?' — 결국…':''}`:`이번 급똥러: ${esc(G.names[+pk.pooTg.slice(1)])}${pk.pooDone==='poo'?' 💩':pk.pooDone==='safe'?' 🚽 세이프':pk.pooDone==='stairs'?' (계단으로 뛰쳐나감)':''}`):'';
+  const rideLine=`${mine.pooed?'💩 …':pk.mode==='down'?(mine.late?`⏰ ${R.dlTx||'버스'} 놓침…`:`✅ ${R.dlTx||'버스'} 성공`):'🏠 귀가 완료'} · 매너 ${mine.man>=0?'+':''}${mine.man} · 어색함 ${mine.awk}%`;
+  let html;
+  if(!pk.last){const nx=RIDES[pk.ride+1];
+    html=`<div class="sub">${pk.ride+1}/${RIDES.length} ${R.ic} ${R.nm} 끝</div><h2>${esc(mine.title)}</h2><p>${rideLine}</p>${pooLine?`<div class="line">${pooLine}</div>`:''}`;
+    html+=`<div class="res">${pk.res.slice().sort((a,b)=>pk.tot[b.i]-pk.tot[a.i]).map(r=>`<div class="${r.i===mi?'me':''}"><span>+${r.sc}</span><span>${esc(r.nm)}<small>${esc(r.title)}</small></span><b class="sc">${pk.tot[r.i]}</b></div>`).join('')}</div>`;
+    html+=`<p style="font-weight:800">다음: ${nx.ic} ${nx.nm} · ${String(Math.floor(nx.clock/60)).padStart(2,'0')}:${String(nx.clock%60).padStart(2,'0')}${pk.rumor===mi?'<br>💬 (아까 그 일… 이웃들이 수군댈지도)':''}</p>`;
+    html+=`<div class="menu"><button class="pri" id="rAgain" type="button">${NET.on&&!NET.host?'곧 다음 운행…':'다음 운행 ▶ <span id="cdn">6</span>'}</button><button id="rTitle" type="button">${NET.on?'방 나가기':'오늘은 그만 (타이틀)'}</button></div>`;}
+  else{const tot=pk.tot[mi];const g=tot>=380?'S':tot>=300?'A':tot>=220?'B':tot>=150?'C':tot>=80?'D':'F';const ts=pk.titles[mi]||[];
+    const dayTitle=ts.find(t=>t.startsWith('💩'))||ts.find(t=>t.startsWith('🚽'))||(ts.filter(t=>t.includes('빌런')).length>=2?'😈 아파트 공식 빌런':null)||(ts.filter(t=>/천사|매너왕/.test(t)).length>=2?'😇 엘베 성자':null)||ts[ts.length-1];
+    html=`<div class="sub">🌙 하루 끝</div><div class="grade">${g}</div><h2>${esc(dayTitle)}</h2><p>오늘 하루 총점 <b>${tot}</b>점</p>`;
+    html+=`<div class="line" style="text-align:left">${ts.map((t,k)=>`${RIDES[k].ic} ${RIDES[k].nm}: ${esc(t)}`).join('<br>')}</div>`;
+    if(pk.res.length>1){const order=pk.res.map(r=>r.i).sort((a,b)=>pk.tot[b]-pk.tot[a]);html+=`<div class="res">${order.map((i,k)=>`<div class="${i===mi?'me':''}"><span>${['🥇','🥈','🥉','4'][k]}</span><span>${esc(G.names[i])}<small>${esc((pk.titles[i]||[]).slice(-1)[0]||'')}</small></span><b class="sc">${pk.tot[i]}</b></div>`).join('')}</div>`;}
+    const b=getBest()||{best:0,titles:[]};b.best=Math.max(b.best||0,tot);b.titles=[...new Set([...(b.titles||[]),...ts,dayTitle])];try{localStorage.setItem(BEST,JSON.stringify(b));}catch(e){}
+    html+=`<div class="menu"><button class="pri" id="rAgain" type="button">${NET.on&&!NET.host?'방장이 새 하루를 시작하면 시작돼요':'새로운 하루 시작'}</button><button id="rTitle" type="button">${NET.on?'방 나가기':'타이틀로'}</button></div>`;}
+  $('resBox').innerHTML=html;$('ovRes').hidden=false;$('rAgain').disabled=NET.on&&!NET.host;$('rTitle').onclick=toTitle;
+  if(!pk.last){$('rAgain').onclick=()=>{clearInterval(interT);nextRide();};if(!NET.on||NET.host){let c=6;interT=setInterval(()=>{c--;const e=$('cdn');if(e)e.textContent=c;if(c<=0){clearInterval(interT);if(mode==='result')nextRide();}},1000);}}
+  else $('rAgain').onclick=()=>{if(NET.on)hostStart(false);else startSolo();};}
 function pause(){if(mode!=='play')return;if(NET.on){$('pStat').textContent='같이 타는 중에는 멈추지 않아요.';$('pRe').hidden=true;$('ovPause').hidden=!$('ovPause').hidden;return;}if(paused)return;paused=true;$('pRe').hidden=false;$('pStat').textContent=`${G.floor}층 · 어색함 ${Math.floor(myPl().awk)}%`;$('ovPause').hidden=false;if(AC)AC.suspend();}
 function resume(){if(NET.on){$('ovPause').hidden=true;return;}if(!paused)return;paused=false;$('ovPause').hidden=true;if(AC)AC.resume();last=performance.now();}
-function toTitle(){if(NET.on)leaveNet(false);paused=false;humOn(false);hideEv();['ovPause','ovRes','ovLobby'].forEach(i=>$(i).hidden=true);$('ovTitle').hidden=false;setMode('title');showBest();}
-$('soloBtn').onclick=startSolo;$('pauseBtn').onclick=pause;$('pRes').onclick=resume;$('pRe').onclick=()=>{paused=false;$('ovPause').hidden=true;if(AC)AC.resume();startSolo();};$('pTi').onclick=toTitle;
+function toTitle(){clearInterval(interT);if(NET.on)leaveNet(false);paused=false;humOn(false);hideEv();['ovPause','ovRes','ovLobby'].forEach(i=>$(i).hidden=true);$('ovTitle').hidden=false;setMode('title');showBest();}
+$('soloBtn').onclick=startSolo;$('pauseBtn').onclick=pause;$('pRes').onclick=resume;$('pRe').onclick=()=>{paused=false;$('ovPause').hidden=true;if(AC)AC.resume();startSolo();};$('pRe').textContent='하루 처음부터';$('pTi').onclick=toTitle;
 addEventListener('visibilitychange',()=>{if(document.hidden&&!NET.on)pause();});
 /* ---------- multiplayer (MQTT relay) ---------- */
 const BROKERS=['wss://public:public@public.cloud.shiftr.io','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
@@ -548,11 +577,11 @@ function leaveNet(keep){clearInterval(NET.tick);try{if(NET.on&&!NET.host)toHost(
 function lobbyUI(){const inRoom=NET.on;$('lbStart').hidden=inRoom;$('lbRoom').hidden=!inRoom;if(!inRoom)return;$('roomCode').textContent=NET.code;
   $('slots').innerHTML=NET.names.map((n,i)=>n?`<div><span style="color:${AVC[i]}">■</span> ${i===0?'👑 ':''}${esc(n)}${i===NET.slot?' (나)':''}</div>`:'<div class="empty">빈 자리…</div>').join('');
   const cnt=NET.names.filter(Boolean).length;$('goBtn').hidden=!NET.host;$('goBtn').disabled=cnt<2;$('lbHint').textContent=NET.host?(cnt<2?'친구가 1명 이상 들어와야 탈 수 있어요.':'다 모였으면 탑승!'):'방장이 탑승하면 시작돼요.';}
-function hostStart(){if(!NET.host)return;const slots=[0,1,2,3].filter(k=>NET.names[k]);if(slots.length<2)return;const names=slots.map(k=>NET.names[k]);const cfg=hostNewRound(names.length,names);
-  G.slotMap=slots;NET.myIdx=0;pubAll({t:'start',s:0,slots,names,cfg:{mode:cfg.mode,start:cfg.start,dests:cfg.dests,dl:cfg.dl}});begin();}
-function startMP(d){if(NET.host)return;setupRound(d.slots.length,d.names,{...d.cfg,pooAt:0});G.slotMap=d.slots;NET.myIdx=d.slots.indexOf(NET.slot);begin();}
+function hostStart(next){if(!NET.host)return;const slots=[0,1,2,3].filter(k=>NET.names[k]);if(slots.length<2)return;const names=slots.map(k=>NET.names[k]);if(next&&G.slotMap&&G.slotMap.join()===slots.join()&&DAY.ride<RIDES.length-1)DAY.ride++;else newDay(names.length);const cfg=hostNewRound(names.length,names);
+  G.slotMap=slots;NET.myIdx=0;pubAll({t:'start',s:0,slots,names,day:{ride:DAY.ride,rumor:DAY.rumor,homes:DAY.homes},cfg:{mode:cfg.mode,start:cfg.start,dests:cfg.dests,dl:cfg.dl,ride:DAY.ride}});begin();}
+function startMP(d){if(NET.host)return;if(d.day){DAY.ride=d.day.ride;DAY.rumor=d.day.rumor;DAY.homes=d.day.homes;}setupRound(d.slots.length,d.names,{...d.cfg,pooAt:0});G.slotMap=d.slots;NET.myIdx=d.slots.indexOf(NET.slot);begin();}
 $('multiBtn').onclick=()=>{$('ovTitle').hidden=true;$('ovLobby').hidden=false;lobbyErr('');try{$('nick').value=localStorage.getItem('elev_nick')||'';}catch(e){}lobbyUI();};
-$('mkRoom').onclick=hostRoom;$('joinBtn').onclick=joinRoom;$('goBtn').onclick=hostStart;$('lbBack').onclick=()=>{leaveNet(true);$('ovLobby').hidden=true;$('ovTitle').hidden=false;};
+$('mkRoom').onclick=hostRoom;$('joinBtn').onclick=joinRoom;$('goBtn').onclick=()=>hostStart(false);$('lbBack').onclick=()=>{leaveNet(true);$('ovLobby').hidden=true;$('ovTitle').hidden=false;};
 $('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom();});
 $('copyLink').onclick=()=>{const u=location.origin+location.pathname+'?room='+NET.code;const ok=()=>{$('lbStat').textContent='초대 링크 복사됨!';setTimeout(()=>$('lbStat').textContent='',1800);};try{navigator.clipboard.writeText(u).then(ok,()=>prompt('초대 링크',u));}catch(e){prompt('초대 링크',u);}};
 /* ---------- loop ---------- */
@@ -568,6 +597,6 @@ drawInd(1,0);drawSign(1);
 loadAll().then(()=>{$('loadBox').hidden=true;$('soloBtn').disabled=false;$('multiBtn').disabled=false;showBest();const rq=new URLSearchParams(location.search).get('room');if(rq){$('multiBtn').click();$('codeIn').value=rq.toUpperCase().slice(0,4);}window.__ok=1;})
   .catch(e=>{$('loadTxt').textContent='모델을 불러오지 못했어요: '+e.message;});
 requestAnimationFrame(loop);
-window.__g={myPos,V,G,NET,hostPress,hostStep,hostNewRound,startSolo,resolveEv,setupAvatars,get mode(){return mode;},get AV(){return AV;},PEOPLE,NV,MODELS,get FOX(){return FOX;},cam,EVS};
+window.__g={DAY,nextRide,myPos,V,G,NET,hostPress,hostStep,hostNewRound,startSolo,resolveEv,setupAvatars,get mode(){return mode;},get AV(){return AV;},PEOPLE,NV,MODELS,get FOX(){return FOX;},cam,EVS};
 </script>
 </body></html>
