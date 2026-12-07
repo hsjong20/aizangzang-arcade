@@ -123,23 +123,24 @@ let musT=0,musStep=0;const BASS=[55,55,65.4,49];function music(dt){if(!musOn||!A
 /* ---------- ui helpers ---------- */
 function msg(t){const e=$('msg');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}
-const DEV={enter:'🚪 헬스장 입장',checkin:'📱 QR 출석',gate:'🚧 출입문에 막힘',locker:'🔑 내 락커 열기',change:'👕 옷 갈아입기',uniform:'🩶 회원복 입기',jeans:'👖 청바지로 운동',robeex:'🥋 가운 입고 운동',wipe:'🧴 기구 땀 닦기',nowipe:'💦 땀 안 닦고 감',scale:'⚖️ 체중 재기',shower:'🚿 샤워',cold:'🧊 찬물 샤워',dryer:'💨 머리 말리기',towelbin:'🧺 수건 반납',wrongroom:'🚫 다른 탈의실 갈 뻔',keyback:'🔑 키 반납',keyforgot:'🔑 키 들고 집에 감',gymhome:'🏃 운동복 입고 퇴근',plate:'🛞 원판 들기',load:'🔩 원판 끼우기',collar:'🗜 집게 채우기',unbal:'⚖️ 한쪽만 끼움 → 와르르',leftover:'😤 원판 안 치운 사람',putback:'✅ 원판 정리',tread:'🏃 러닝머신',fly:'🫠 러닝머신에서 날아감',bike:'🚴 실내 자전거',bench:'🏋️ 벤치프레스',benchfail:'🆘 벤치에 깔림',spot:'🙌 트레이너가 구해줌',squat:'🦵 스쿼트',squatfail:'💥 바벨 떨굼',curl:'💪 덤벨 컬',curlfail:'🫳 덤벨 놓침',pull:'🧗 턱걸이',lat:'🔽 랫풀다운',selfie:'📸 거울 셀카',water:'💧 물 한잔',wait:'⏳ 기구 대기',talk:'💬 헬스장 수다',pr:'🏆 개인 기록',km1:'🏃 1km 달리기',stretch:'🧘 스트레칭',close:'🕚 마감 방송',dizzy:'😵 어질어질',faint:'🫠 무리하다 쓰러짐',shake:'🥤 프로틴 쉐이크',lumpy:'🤢 덜 흔든 쉐이크',spill:'💦 물 넘침',home:'🏠 오늘 운동 완료'};
+const DEV={enter:'🚪 헬스장 입장',curlrack:'🙄 랙에서 컬 하는 빌런',caller:'📞 스피커폰 통화 아저씨',slap:'🧓 벽치기 할아버지',gossip:'🗣️ 러닝머신 수다 아줌마들',footdry:'🦶 드라이기로 발 말리는 아저씨',dryerhog:'💨 드라이기 독점',blocker:'📱 락커 앞 통화 길막',singer:'🎤 샤워실 콘서트',knock:'✊ 샤워실 노크',checkin:'📱 QR 출석',gate:'🚧 출입문에 막힘',locker:'🔑 내 락커 열기',change:'👕 옷 갈아입기',uniform:'🩶 회원복 입기',jeans:'👖 청바지로 운동',robeex:'🥋 가운 입고 운동',wipe:'🧴 기구 땀 닦기',nowipe:'💦 땀 안 닦고 감',scale:'⚖️ 체중 재기',shower:'🚿 샤워',cold:'🧊 찬물 샤워',dryer:'💨 머리 말리기',towelbin:'🧺 수건 반납',wrongroom:'🚫 다른 탈의실 갈 뻔',keyback:'🔑 키 반납',keyforgot:'🔑 키 들고 집에 감',gymhome:'🏃 운동복 입고 퇴근',plate:'🛞 원판 들기',load:'🔩 원판 끼우기',collar:'🗜 집게 채우기',unbal:'⚖️ 한쪽만 끼움 → 와르르',leftover:'😤 원판 안 치운 사람',putback:'✅ 원판 정리',tread:'🏃 러닝머신',fly:'🫠 러닝머신에서 날아감',bike:'🚴 실내 자전거',bench:'🏋️ 벤치프레스',benchfail:'🆘 벤치에 깔림',spot:'🙌 트레이너가 구해줌',squat:'🦵 스쿼트',squatfail:'💥 바벨 떨굼',curl:'💪 덤벨 컬',curlfail:'🫳 덤벨 놓침',pull:'🧗 턱걸이',lat:'🔽 랫풀다운',selfie:'📸 거울 셀카',water:'💧 물 한잔',wait:'⏳ 기구 대기',talk:'💬 헬스장 수다',pr:'🏆 개인 기록',km1:'🏃 1km 달리기',stretch:'🧘 스트레칭',close:'🕚 마감 방송',dizzy:'😵 어질어질',faint:'🫠 무리하다 쓰러짐',shake:'🥤 프로틴 쉐이크',lumpy:'🤢 덜 흔든 쉐이크',spill:'💦 물 넘침',home:'🏠 오늘 운동 완료'};
 let DIARY={};try{DIARY=JSON.parse(localStorage.getItem('gym_diary')||'{}');}catch(e){}
 function note(k){T.today.add(k);const first=!DIARY[k];DIARY[k]=(DIARY[k]||0)+1;try{localStorage.setItem('gym_diary',JSON.stringify(DIARY));}catch(e){}if(first&&mode!=='title')toast('📔 '+DEV[k]);}
 function diaryHTML(){const n=Object.keys(DEV).filter(k=>DIARY[k]).length;let PRs={};try{PRs=JSON.parse(localStorage.getItem('gym_pr')||'{}');}catch(e){}return `<h2>📔 운동 일지</h2><p>지금까지 겪은 일 ${n}/${Object.keys(DEV).length}${PRs.bench?` · 벤치 최고 ${PRs.bench}kg`:''}${PRs.squat?` · 스쿼트 ${PRs.squat}kg`:''}</p><div class="dgrid">${Object.entries(DEV).map(([k,v])=>`<div class="${DIARY[k]?'':'no'}">${DIARY[k]?v:'???'}</div>`).join('')}</div>`;}
 /* ---------- Rocketbox people (MIT) ---------- */
 const tgaStub='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 const FBXL=new FBXLoader((()=>{const m=new THREE.LoadingManager();m.setURLModifier(u=>/\.tga$/i.test(u)?tgaStub:u);return m;})());
-const ANIM={m:{idle:'m_idle_neutral_01',breathe:'m_idle_breathe_01',walk:'m_walk_neutral_01',run:'m_run_fast_01',look:'m_idle_look_around_01',stretch:'m_idle_stretch_arms_01',wave:'m_wave_01',drink:'m_drink_drinking',crouch:'m_crouch_in',photo:'m_take_picture',shake:'m_idle_shake_arms_01',cheer:'m_cheer_01',clap:'m_claphands_01'},
-  f:{idle:'f_idle_neutral_01',breathe:'f_idle_breathe_01',walk:'f_walk_neutral_01',run:'f_run_fast_01',look:'f_idle_look_around_01'}};
+const ANIM={m:{idle:'m_idle_neutral_01',breathe:'m_idle_breathe_01',walk:'m_walk_neutral_01',run:'m_run_fast_01',look:'m_idle_look_around_01',stretch:'m_idle_stretch_arms_01',wave:'m_wave_01',drink:'m_drink_drinking',crouch:'m_crouch_in',photo:'m_take_picture',phone:'m_cell_phone_textmessage',yawn:'m_idle_yawn_01',shake:'m_idle_shake_arms_01',cheer:'m_cheer_01',clap:'m_claphands_01'},
+  f:{idle:'f_idle_neutral_01',breathe:'f_idle_breathe_01',walk:'f_walk_neutral_01',run:'f_run_fast_01',look:'f_idle_look_around_01',phone:'f_cell_phone_textmessage'}};
 const CLIP={},CLIPF={};let FK=.93;
 function buildClip(j){const tracks=j.tr.map(t=>{const times=t.t?t.t:Array.from({length:t.v.length/(t.q?4:3)},(_,i)=>+(i/j.fps).toFixed(3));return t.q?new THREE.QuaternionKeyframeTrack(t.n,times,t.v):new THREE.VectorKeyframeTrack(t.n,times,t.v);});return new THREE.AnimationClip(j.name,j.d,tracks);}
 async function loadClips(){const names=[...new Set([...Object.values(ANIM.m),...Object.values(ANIM.f)])];await Promise.all(names.map(async n=>{CLIP[n]=buildClip(await (await fetch('a/'+n+'.json')).json());}));const py=c=>{const t=c&&c.tracks.find(t=>t.name==='Bip01.position');return t?t.values[1]:0;};FK=(py(CLIP.f_idle_neutral_01)/py(CLIP.m_idle_neutral_01))||.93;}
 function clipFor(g,key){if(g==='f'&&ANIM.f[key])return CLIP[ANIM.f[key]];const n=ANIM.m[key];if(g==='m')return CLIP[n];if(CLIPF[n])return CLIPF[n];const c=CLIP[n].clone();c.tracks.forEach(t=>{if(t.name==='Bip01.position'){t.values=t.values.slice();for(let i=1;i<t.values.length;i+=3)t.values[i]*=FK;}});return CLIPF[n]=c;}
 const BUFF={Bip01_L_UpperArm:4.2,Bip01_R_UpperArm:4.2,Bip01_L_Forearm:2.2,Bip01_R_Forearm:2.2,Bip01_L_Clavicle:3.8,Bip01_R_Clavicle:3.8,Bip01_Spine2:3.3,Bip01_Spine1:1.3,Bip01_Spine:.2,Bip01_Neck:2.8,Bip01_L_Thigh:2.8,Bip01_R_Thigh:2.8,Bip01_L_Calf:1.9,Bip01_R_Calf:1.9,Bip01_Pelvis:.3};
-function buff(o,k){o.traverse(c=>{if(!c.isSkinnedMesh)return;const g=c.geometry;const amt=c.skeleton.bones.map(b=>(BUFF[b.name]||0)*k);const p=g.attributes.position,nr=g.attributes.normal,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;
+const FAT={Bip01_Spine:6.5,Bip01_Spine1:5.5,Bip01_Spine2:2.6,Bip01_Pelvis:4.2,Bip01:2.5,Bip01_L_Thigh:2.4,Bip01_R_Thigh:2.4,Bip01_L_UpperArm:1.6,Bip01_R_UpperArm:1.6,Bip01_Neck:2.2,Bip01_L_Calf:.8,Bip01_R_Calf:.8};
+function buff(o,k,tab=BUFF){o.traverse(c=>{if(!c.isSkinnedMesh)return;const g=c.geometry;const amt=c.skeleton.bones.map(b=>(tab[b.name]||0)*k);const p=g.attributes.position,nr=g.attributes.normal,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;
   for(let i=0;i<p.count;i++){let a=0;for(let j=0;j<4;j++)a+=sw.getComponent(i,j)*amt[si.getComponent(i,j)];if(a)p.setXYZ(i,p.getX(i)+nr.getX(i)*a,p.getY(i)+nr.getY(i)*a,p.getZ(i)+nr.getZ(i)*a);}p.needsUpdate=true;g.computeBoundingSphere();});}
-const PEOPLE={m021:{n:'Sports_Male_01',g:'m'},m026:{n:'Sports_Male_04',g:'m'},f013:{n:'Sports_Female_02',g:'f'},m301:{n:'Sports_Male_02',g:'m'},m011:{n:'Male_Adult_06',g:'m'},f001:{n:'Female_Adult_01',g:'f'}};
+const PEOPLE={m010:{n:'Male_Adult_13',g:'m'},m012:{n:'Male_Adult_14',g:'m'},m004:{n:'Male_Adult_03',g:'m'},f015:{n:'Business_Female_02',g:'f'},f017:{n:'Female_Adult_14',g:'f'},m021:{n:'Sports_Male_01',g:'m'},m026:{n:'Sports_Male_04',g:'m'},f013:{n:'Sports_Female_02',g:'f'},m301:{n:'Sports_Male_02',g:'m'},m011:{n:'Male_Adult_06',g:'m'},f001:{n:'Female_Adult_01',g:'f'}};
 const shoeM=std({color:0xf2f2f2,roughness:.55}),soleM=std({color:0x222222,roughness:.8});
 function bonesOf(P){const o=P.o;['Bip01','Bip01_Pelvis','Bip01_Spine','Bip01_Spine1','Bip01_Spine2','Bip01_Neck','Bip01_Head'].forEach(k=>P.B[k]=o.getObjectByName(k));for(const s of ['L','R'])['Clavicle','UpperArm','Forearm','Hand','Thigh','Calf','Foot','Toe0'].forEach(k=>P.B[s+k]=o.getObjectByName(`Bip01_${s}_${k}`));}
 function mkP(code,g,o,mats){const root=new THREE.Group();root.add(o);const P={code,g,root,o,mats,mixer:new THREE.AnimationMixer(o),acts:{},cur:null,key:'',pos:V(),yaw:0,vel:0,lineT:0,B:{}};bonesOf(P);
@@ -147,11 +148,11 @@ function mkP(code,g,o,mats){const root=new THREE.Group();root.add(o);const P={co
   // Put every bone back to its last animated pose before each mixer step, then remember the new animated pose.
   const bl=Object.values(P.B).filter(Boolean),snap=bl.map(b=>({p:b.position.clone(),q:b.quaternion.clone()}));const mu=P.mixer.update.bind(P.mixer);
   P.mixer.update=dt=>{for(let i=0;i<bl.length;i++){bl[i].position.copy(snap[i].p);bl[i].quaternion.copy(snap[i].q);}mu(dt);for(let i=0;i<bl.length;i++){snap[i].p.copy(bl[i].position);snap[i].q.copy(bl[i].quaternion);}return P.mixer;};return P;}
-async function loadPerson(code,{bulk=0,shoes=false}={}){const {n,g}=PEOPLE[code];const j=await (await fetch('m/'+n+'.fbx.json')).json();const o=FBXL.parse(Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)).buffer,'');o.scale.setScalar(.01);
+async function loadPerson(code,{bulk=0,shoes=false,fat=0}={}){const {n,g}=PEOPLE[code];const j=await (await fetch('m/'+n+'.fbx.json')).json();const o=FBXL.parse(Uint8Array.from(atob(j.b64),c=>c.charCodeAt(0)).buffer,'');o.scale.setScalar(.01);
   const Tx=(u,lin)=>{const t=TL.load(u);if(!lin)t.colorSpace=THREE.SRGBColorSpace;return t;};const mats=[];
   o.traverse(c=>{if(!c.isMesh)return;c.frustumCulled=false;c.castShadow=true;c.material=(Array.isArray(c.material)?c.material:[c.material]).map(m=>{const k=(m.name.match(/(body|head|opacity)/i)||[])[1];const nm=std({roughness:.7});if(k)nm.userData.k=k.toLowerCase();
     if(k==='opacity'){nm.map=Tx('m/'+code+'_opacity_color.png');nm.transparent=true;nm.alphaTest=.3;nm.depthWrite=false;nm.side=THREE.DoubleSide;}else if(k){nm.map=Tx('m/'+code+'_'+k.toLowerCase()+'_color.jpg');nm.normalMap=Tx('m/'+code+'_'+k.toLowerCase()+'_normal.jpg',1);nm.normalScale.set(.6,.6);mats.push(nm);}return nm;});if(c.material.length===1)c.material=c.material[0];});
-  if(bulk)buff(o,bulk);const P=mkP(code,g,o,mats);
+  if(bulk)buff(o,bulk);if(fat)buff(o,fat,FAT);const P=mkP(code,g,o,mats);
   if(shoes){o.updateMatrixWorld(true);for(const s of ['L','R']){const f=P.B[s+'Foot'],t=P.B[s+'Toe0']||f;const a=f.getWorldPosition(V()),b=t.getWorldPosition(V());const sh=new THREE.Group();const up=new THREE.Mesh(new RoundedBoxGeometry(.11,.08,.29,3,.035),shoeM);up.position.y=.045;const so=new THREE.Mesh(new RoundedBoxGeometry(.115,.03,.3,2,.012),soleM);so.position.y=.012;sh.add(up,so);sh.position.set((a.x+b.x)/2,0,(a.z+b.z)/2+.03);sh.traverse(m=>{if(m.isMesh)m.castShadow=true;});o.add(sh);sh.updateMatrixWorld(true);f.attach(sh);}}
   return P;}
 function clonePerson(base){const o=skClone(base.o);o.traverse(c=>{if(c.isMesh){c.frustumCulled=false;c.castShadow=true;}});return mkP(base.code,base.g,o,base.mats);}
@@ -401,6 +402,7 @@ function buildAnnex(){
     const us=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.5,16,1,true),std({color:0x333333,metalness:.6,roughness:.4,side:THREE.DoubleSide}));us.position.set(2.9,.25,14.5);S.add(us);[0x1a6ad8,0x111111].forEach((c,i)=>{const u=cyl(.012,.9,std({color:c}),6);u.position.set(2.86+i*.08,.5,14.5);u.rotation.z=.12-i*.2;S.add(u);});circ(2.9,14.5,.2);
     for(const [s,t,c] of [[1,'남자 탈의실 MEN','#1f4fa8'],[-1,'여자 탈의실 WOMEN','#c8324a']])plane(1.3,.28,basic(signTex(t,c,'#fff',512,110,52)),s*3.405,2.62,13.1,s>0?-Math.PI/2:Math.PI/2);}
   lockerRoom('m',1);lockerRoom('f',-1);
+  for(const g of ['m','f']){const sh=SHOWER.filter(x=>x.g===g)[2];sh.sing=true;sh.singT=rnd(1,4);const a=new THREE.Object3D();a.position.set(sh.cx,1.85,sh.zc);S.add(a);sh.anchor={root:a,B:{},lineT:0};}
   const st=ctex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,.9)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);});
   for(let i=0;i<40;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:st,transparent:true,depthWrite:false,opacity:0}));sp.visible=false;S.add(sp);STEAM.push({sp,life:0,max:1});}
   // gym-side: disinfectant spray stations
@@ -409,12 +411,12 @@ function buildAnnex(){
 function steam(x,y,z){const p=STEAM.find(p=>!p.sp.visible);if(!p)return;p.sp.visible=true;p.life=0;p.max=rnd(2,3.4);p.sp.position.set(x+rnd(-.3,.3),y,z+rnd(-.35,.35));p.sp.scale.setScalar(.4);}
 function openGate(on){const v=on?[999,999,999,999]:GATE0;for(let i=0;i<4;i++)GATE[i]=v[i];ANX.ind.color.set(on?0x20ff60:0xff2020);ANX.ind.emissive.set(on?0x20ff60:0xff2020);}
 /* ---------- outfits: repaint the body texture by bone region, so the face never changes ---------- */
-const OUT={street:{n:'👖 사복',m:{top:'#3a3f4b',bot:'#40618f',sl:2,leg:2},f:{top:'#d8c6a6',bot:'#2c3446',sl:2,leg:2}},uniform:{n:'🩶 회원복',m:{top:'#80858c',bot:'#27324c',sl:1,leg:1},f:{top:'#80858c',bot:'#27324c',sl:1,leg:1}},own:{n:'💪 내 운동복'},robe:{n:'🛁 샤워 가운',m:{top:'#ecebe6',bot:'#ecebe6',sl:2,leg:1},f:{top:'#ecebe6',bot:'#ecebe6',sl:2,leg:1}}};
+const OUT={street:{n:'👖 사복',m:{top:'#3a3f4b',bot:'#40618f',sl:2,leg:2},f:{top:'#d8c6a6',bot:'#2c3446',sl:2,leg:2}},uniform:{n:'🩶 회원복',m:{top:'#80858c',bot:'#1c2233',sl:1,leg:1},f:{top:'#80858c',bot:'#1c2233',sl:1,leg:1}},uniformL:{n:'회원복(긴팔)',m:{top:'#80858c',bot:'#1c2233',sl:2,leg:2},f:{top:'#80858c',bot:'#1c2233',sl:2,leg:2}},own:{n:'💪 내 운동복'},robe:{n:'🛁 샤워 가운',nm:'🧖 허리 수건',m:{top:'skin',bot:'#f2f0ea',sl:2,leg:1,calfTop:1},f:{top:'#ecebe6',bot:'#ecebe6',sl:2,leg:1}}};
 const OUTK=['street','uniform','own','robe'];const OTX={},ORIG=new WeakMap();let UID=0;
-const REG=n=>/Fore/.test(n)?'arm2':/UpperArm/.test(n)?'arm1':/Spine|Clavicle/.test(n)?'top':/Pelvis/.test(n)||n==='Bip01'?'bot':/Thigh/.test(n)?'leg1':/Calf/.test(n)?'leg2':null;
+const REG=n=>/Hand|Finger/.test(n)?'hand':/Fore/.test(n)?'arm2':/UpperArm/.test(n)?'arm1':/Spine|Clavicle/.test(n)?'top':/Pelvis/.test(n)||n==='Bip01'?'bot':/Thigh/.test(n)?'leg1':/Calf/.test(n)?'leg2':null;
 const hexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 // Render the body in UV space with per-vertex "how much is top / bottom" weights, so garment edges follow smooth curves.
-function uvMask(P,spec,W){const sc=new THREE.Scene(),oc=new THREE.OrthographicCamera(0,1,1,0,-1,1);const tops=r=>r==='top'||(r==='arm1'&&spec.sl>=1)||(r==='arm2'&&spec.sl>=2),bots=r=>r==='bot'||(r==='leg1'&&spec.leg>=1)||(r==='leg2'&&spec.leg>=2);const geos=[];
+function uvMask(P,spec,W,tops,bots){const sc=new THREE.Scene(),oc=new THREE.OrthographicCamera(0,1,1,0,-1,1);tops=tops||(r=>r==='top'||(r==='arm1'&&spec.sl>=1)||(r==='arm2'&&spec.sl>=2)||(r==='leg2'&&spec.calfTop));bots=bots||(r=>r==='bot'||(r==='leg1'&&spec.leg>=1)||(r==='leg2'&&spec.leg>=2));const geos=[];
   P.o.traverse(m=>{if(!m.isSkinnedMesh)return;const mats=Array.isArray(m.material)?m.material:[m.material];const geo=m.geometry,uv=geo.attributes.uv,si=geo.attributes.skinIndex,sw=geo.attributes.skinWeight,idx=geo.index;if(!uv)return;const bones=m.skeleton.bones;
     const tw=new Float32Array(uv.count),bw=new Float32Array(uv.count);for(let i=0;i<uv.count;i++)for(let j=0;j<4;j++){const w=sw.getComponent(i,j);if(!w)continue;const r=REG((bones[si.getComponent(i,j)]||{}).name||'');if(tops(r))tw[i]+=w;else if(bots(r))bw[i]+=w;}
     const groups=geo.groups.length?geo.groups:[{start:0,count:idx?idx.count:uv.count,materialIndex:0}];const pos=[],col=[];
@@ -426,13 +428,30 @@ function uvMask(P,spec,W){const sc=new THREE.Scene(),oc=new THREE.OrthographicCa
 function outfitTex(P,key){const spec=OUT[key]&&OUT[key][P.g];if(!spec)return Promise.resolve(null);const id=P.code+':'+key;if(OTX[id])return OTX[id];
   return OTX[id]=new Promise((res,rej)=>{const img=new Image();img.onerror=rej;img.onload=()=>{const W=1024,H=1024;const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(img,0,0,W,H);const base=g.getImageData(0,0,W,H),d=base.data;
     const sm=document.createElement('canvas');sm.width=sm.height=48;sm.getContext('2d').drawImage(img,0,0,48,48);const bl=document.createElement('canvas');bl.width=W;bl.height=H;const blg=bl.getContext('2d');blg.imageSmoothingEnabled=true;blg.drawImage(sm,0,0,W,H);const blur=blg.getImageData(0,0,W,H).data;
-    const cls=uvMask(P,spec,W),CT=hexRGB(spec.top),CB=hexRGB(spec.bot);
+    const cls=uvMask(P,spec,W);let CT;if(spec.top==='skin'){// bare torso: take the skin tone from the forearms
+      const am=uvMask(P,spec,W,r=>r==='hand',()=>false);let sr=0,sg=0,sb=0,sn=0;for(let i=0,p=0;i<W*H;i+=7,p+=28)if(am[i]===1){sr+=d[p];sg+=d[p+1];sb+=d[p+2];sn++;}CT=sn?[sr/sn,sg/sn,sb/sn]:[214,170,140];}else CT=hexRGB(spec.top);const CB=hexRGB(spec.bot);
     for(let i=0,p=0;i<W*H;i++,p+=4){const c0=cls[i];if(!c0)continue;const C=c0===1?CT:CB;const lum=(d[p]*.3+d[p+1]*.59+d[p+2]*.11)/255,bL=(blur[p]*.3+blur[p+1]*.59+blur[p+2]*.11)/255;const k=clamp(1+(lum-bL)*1.5,.72,1.18)*(.97+Math.random()*.06);d[p]=Math.min(255,C[0]*k);d[p+1]=Math.min(255,C[1]*k);d[p+2]=Math.min(255,C[2]*k);}
     g.putImageData(base,0,0);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=8;res(tx);};img.src='m/'+P.code+'_body_color.jpg';});}
 async function applyOutfit(P,key){if(!OUT[key])key='own';P.outWant=key;let tx=null;try{tx=await outfitTex(P,key);}catch(e){return;}if(P.outWant!==key)return;P.outfit=key;if(!P.uid)P.uid=++UID;
   P.o.traverse(m=>{if(!m.isMesh)return;const isA=Array.isArray(m.material);const arr=isA?m.material.slice():[m.material];let ch=false;
     arr.forEach((mt,i)=>{if(!mt.userData||mt.userData.k!=='body')return;if(mt.userData.uid!==P.uid){const c=mt.clone();c.userData={k:'body',uid:P.uid};ORIG.set(c,ORIG.get(mt)||mt.map);if(P===me){const j=me.mats.indexOf(mt);if(j>=0)me.mats[j]=c;}arr[i]=c;ch=true;mt=c;}mt.map=tx||ORIG.get(mt);mt.needsUpdate=true;});
     if(ch)m.material=isA?arr:arr[0];});}
+/* ---------- villains (every gym has them) ---------- */
+const GOSSIP=['그래서 그 집 며느리가 글쎄~','어머 웬일이야~ 진짜?','아니 근데 그 엄마가 있잖아…','호호호호호','우리 애는 이번에 학원을~','저기 저 총각 또 왔네 ㅎㅎ','나 오늘 고기 먹어서 괜찮아~'];
+const SING=['♪ 뽕짝뽕짝~ 랄랄라~','♬ 아아~ 아아아~ (에코 감상 중)','(물 튀기며) 크으~ 시원~하다!','♪ 사랑은~ 어쩌고~ (음이탈)','(샤워기 마이크 삼아 열창 중)'];
+function nearLoop(t,n,f){const d=me?Math.hypot(me.pos.x-n.pos.x,me.pos.z-n.pos.z):99;const on=d<4&&mode!=='title'&&!paused;if(on&&!t.snd)t.snd=loopNoise(f,'bandpass',.07,.6);else if(!on&&t.snd){t.snd();t.snd=null;}}
+async function loadVillains(){try{
+  BASES.m010=await loadPerson('m010');BASES.m012=await loadPerson('m012',{fat:1.3});BASES.m004=await loadPerson('m004');BASES.f015=await loadPerson('f015');BASES.f017=await loadPerson('f017',{fat:.7});
+  const mk=(code,role,o,outfit)=>{const n=clonePerson(BASES[code]);Object.assign(n,{role,rest:rnd(0,3),lines:['…']},o);S.add(n.root);play(n,'idle');NPC.push(n);applyOutfit(n,outfit);return n;};
+  mk('m010','curlrack',{dev:'curlrack',lines:['여기 거울이 잘 보여서요~','컬은 랙에서 해야 제맛이지','(이두 펌핑 감상 중)'],waitLines:['저 아직 30분 남았는데요?','(이어폰 끼고 못 들음)','랙에서 컬 하면 안 돼요? 왜요?','이것만 하고요~ (세 번째)']},'uniformL').pos.set(-6,0,-1);
+  mk('m012','caller',{dev:'caller',lines:['어 잠깐만~ 전화 중이라','헬스장은 원래 시끄러운 데야~'],calls:['어~ 김 사장!! 그래그래 나 헬스장이야!!','아니 그거 내일 하자고!! 내일!!','(스피커폰) 여보세요?? 안 들려!!','하하하하 그래그래~!!','어 그 건은 내가 알아서 할게!!']},'uniformL').pos.set(4,0,3.5);
+  const gp=mk('m004','slap',{dev:'slap',lines:['젊은이도 해봐, 허리에 그만이야','나 이 헬스장 20년 다녔어','요즘 애들은 근육만 키워~']},'uniformL');gp.task={k:'slap',t:0};
+  const a=mk('f015','gossip',{dev:'gossip',lines:['어머 안녕하세요~','여기 러닝머신 좋아요~']},'uniformL');const tr=ST.tread[1];a.task={k:'tread',st:tr,spd:3.2,t:0};tr.user=a;a.pos.set(tr.x,tr.deck,tr.z);
+  const b=mk('f017','gossip',{dev:'gossip',lines:['총각 운동 열심히 하네~','나는 그냥 걷기만 해~']},'uniformL');b.pos.set(5.85,0,-6.2);b.yaw=-Math.PI/2;b.task={k:'anim',anim:'idle',dur:1e9,t:0,gossip:a};
+  const fd=mk('m012','footdry',{dev:'footdry',lines:['발도 말려야 무좀 안 걸려~','뭘 봐? 드라이기 저기 또 있잖아','(발가락 사이사이 꼼꼼히…)']},'robe');fd.task={k:'footdry',t:0,dr:hairDryer()};S.add(fd.task.dr);
+  const d=ANX.f.dryers[1];const hog=mk('f017','dryerhog',{dev:'dryerhog',lines:['(드라이기 20분째…)','이 집 드라이기 바람이 약해~'],waitLines:['아 잠깐만요~ 거의 다 했어요','(못 들은 척)','저 아직 뒷머리 남았는데요?'],calls:['어 그래 언니~ 나 헬스장~','아니 글쎄 그 집이~']},'robe');d.busy=hog;hog.task={k:'hair',d,t:0};
+  const bl=mk('f015','blocker',{dev:'blocker',lines:['어머 지나가시게요? 잠깐만~','(락커 앞에서 통화 중)'],calls:['어 그래 언니~ 나 지금 헬스장이야~','아니 글쎄 그 집 아들이~','호호호 그러니까 내 말이~','(락커 문 열어놓고 30분째 통화)']},'robe');bl.pos.set(-7.6,0,13.85);bl.yaw=Math.PI;bl.task={k:'anim',anim:'phone',dur:1e9,t:0,call:1};circ(-7.6,13.85,.28);
+}catch(e){console.warn('villains',e);}}
 /* ---------- annex actions ---------- */
 function checkIn(){face(ANX.kiosk.x-.6,ANX.kiosk.z);busy('idle',1.4);setTimeout(()=>{tone(1320,1320,.1,.15,'square');tone(1760,1760,.12,.12,'square',.12);
     let left=88;try{left=+(localStorage.getItem('gym_left')||88)-1;if(left<1)left=90;localStorage.setItem('gym_left',left);}catch(e){}T.daysLeft=left;
@@ -446,7 +465,7 @@ function leave(){if(T.hold){bubble(me,'원판은 제자리에…',1400);return;}
 function lockerDoor(open){T.lockOpen=open;T.opened=true;tone(open?420:300,open?380:260,.08,.15,'square');noise(.1,2000,'bandpass',.15,0,3);if(open)note('locker');const L=LOCK[me.g];if(L.mine)face(L.mine.x,L.bank.z);}
 function changeTo(key){if(key===T.outfit||T.busy)return;T.busy=true;const f=$('fade');f.classList.add('on');for(let i=0;i<4;i++)setTimeout(()=>noise(.25,1500,'bandpass',.12,0,1.5),300+i*350);
   setTimeout(async()=>{await applyOutfit(me,key);T.outfit=key;note('change');if(key==='uniform')note('uniform');const L=LOCK[me.g];if(L.bank)drawBank(L.bank);
-    setTimeout(()=>{f.classList.remove('on');T.busy=false;play(me,'idle');bubble(me,{street:'사복으로 갈아입었다',uniform:'회원복 착용 완료!',own:'내 운동복 장착 💪',robe:'가운 걸치고 샤워하러~'}[key],1600);},300);},700);}
+    setTimeout(()=>{f.classList.remove('on');T.busy=false;play(me,'idle');bubble(me,{street:'사복으로 갈아입었다',uniform:'회원복 착용 완료!',own:'내 운동복 장착 💪',robe:me.g==='m'?'수건 두르고 샤워하러~':'가운 걸치고 샤워하러~'}[key],1600);},300);},700);}
 function weigh(sc){me.pos.set(sc.x,0,sc.z);T.busy=true;play(me,'idle');let k=0;const base=(me.g==='m'?81.6:56.3)+({street:1.2,uniform:.5,own:.3,robe:.9}[T.outfit]||0)-(T.lost||0);
   const step=()=>{k++;drawScale(sc,(k<9?base*Math.min(1,k/8)+rnd(-.4,.4):base).toFixed(1));tone(1500,1500,.03,.04,'square');if(k<10){setTimeout(step,140);return;}tone(2000,2000,.12,.1,'square');T.busy=false;const prev=T.w0;if(!prev)T.w0=base;
     bubble(me,prev?(prev-base>.05?`오… ${(prev-base).toFixed(1)}kg 빠졌다! (물빠짐)`:'…그대로네 ㅎ'):`${base.toFixed(1)}kg… 오늘도 가보자`,2200);note('scale');};step();}
@@ -457,7 +476,7 @@ function markWet(st,k){if(st.wet)return;const m=new THREE.Mesh(new THREE.CircleG
 function clearWet(st){if(st.wet)st.g.remove(st.wet);st.wet=null;WETS.delete(st);}
 function wipe(st){face(st.x,st.z);busy('crouch',2.6,null,{ts:1.6});noise(.18,6500,'highpass',.3);setTimeout(()=>noise(.18,6500,'highpass',.3),260);let k=0;const m=st.wet;
   const step=()=>{k++;noise(.2,1200,'bandpass',.08,0,1);if(m)m.material.opacity=Math.max(0,.3-k*.045);if(k<7){setTimeout(step,300);return;}clearWet(st);bubble(me,'깨끗~ ✨',1400);note('wipe');};setTimeout(step,500);}
-function startShower(sh){if(T.outfit!=='robe'){bubble(me,'락커에서 가운으로 갈아입고 와야지…',2000);return;}if(!T.towel){bubble(me,'수건이 없네… 데스크에서 받아올까',2000);return;}
+function startShower(sh){if(T.outfit!=='robe'){bubble(me,me.g==='m'?'락커에서 옷 벗고 수건 두르고 와야지…':'락커에서 가운으로 갈아입고 와야지…',2000);return;}if(!T.towel){bubble(me,'수건이 없네… 데스크에서 받아올까',2000);return;}
   sh.user=me;T.busy=true;const s=sh.s;const inP=V(sh.cx,0,sh.zc),out=V(sh.fx,0,sh.fz);noise(.12,1800,'bandpass',.15,0,3);
   T.scene={k:'shower',sh,t:0,ph:'in',cam:true,
     step(dt){this.t+=dt;
@@ -477,6 +496,7 @@ function annexUpdate(dt){const now=performance.now();
   const sc=T.scene;SHOWER.forEach(sh=>{sh.rT=Math.max(0,sh.rT-dt);const mine=sc&&sc.k==='shower'&&sc.sh===sh;const inside=(mine&&(sc.ph==='pick'||sc.ph==='run'))||sh.rT>0;sh.sil.visible=inside;
     const want=mine&&(sc.ph==='in'||sc.ph==='out')?1:0;sh.open=lerp(sh.open,want,Math.min(1,dt*5));sh.piv.rotation.y=-sh.s*1.4*sh.open;if(inside)sh.sil.rotation.y=Math.sin(now/700)*.5;
     const rate=mine&&sc.ph==='run'?[3,8,16][sc.temp]:sh.rT>0?7:0;if(rate&&Math.random()<rate*dt)steam(sh.cx,1.7,sh.zc);if(rate>10){const R0=ANX[sh.g];R0.fog=Math.min(1,R0.fog+dt*.1);}});
+  SHOWER.forEach(sh=>{if(!sh.sing)return;sh.rT=.5;bubbleUpdate(sh.anchor,dt);sh.singT-=dt;if(sh.singT<=0){sh.singT=rnd(4,7);if(me&&me.g===sh.g&&zoneOf(me.pos)===sh.g){bubble(sh.anchor,pick(SING),2600);if(me.pos.distanceTo(sh.anchor.root.position)<6){[0,1,2].forEach(i=>tone(pick([392,440,494,523,587]),0,.25,.05,'triangle',i*.28));}if(me.pos.distanceTo(sh.anchor.root.position)<3.5)note('singer');}}});
   for(const g of ['m','f']){const R0=ANX[g];R0.fog=Math.max(0,R0.fog-dt*.012);R0.mir.material.roughness=.04+R0.fog*.45;}
   if(ANX.flaps){const near=me&&T.checked&&Math.hypot(me.pos.x,me.pos.z-9.05)<1.8;ANX.flapO=lerp(ANX.flapO||0,near?1:0,Math.min(1,dt*6));ANX.flaps.forEach(f=>f.p.rotation.y=-f.s*Math.PI/2*ANX.flapO);}
   const L=me&&LOCK[me.g];if(L&&L.mine&&L.mine.piv){L.mine.piv.rotation.y=lerp(L.mine.piv.rotation.y,T.lockOpen?-1.9:0,Math.min(1,dt*6));if(L.mk){L.mk.visible=!T.opened&&!T.keyBack;L.mk.position.y=2.25+Math.sin(now/300)*.06;L.mk.rotation.y+=dt*2;}}
@@ -641,11 +661,11 @@ function wActs(){const n=T.busy?null:nearest(),A=[];let pk=null;const H=T.hold;
     if(n.k==='floor'&&!H)A.push([`🛞 바닥 원판 줍기 (${n.o.kg}kg)`,()=>{face(n.o.m.position.x,n.o.m.position.z);busy('crouch',.9,null,{ts:2.4});setTimeout(()=>{S.remove(n.o.m);ST.floor=ST.floor.filter(x=>x!==n.o);holdPlate(n.o.kg);},420);}]);
     if(n.k==='water'&&!H)A.push(['💧 물 마시기',drink]);if(n.k==='bar'&&!H)pk={t:'shake',list:FLAV.map((f,i)=>[i,99])};if(n.k==='mirror'&&!H)A.push(['📸 거울 셀카',selfie]);if(n.k==='mat'&&!H)A.push(['🧘 스트레칭',stretch]);if(n.k==='kiosk'&&!H){if(!T.checked)A.push(['📱 QR 출석 체크',checkIn]);else if(!T.keyBack)A.push([`🔑 ${T.key}번 키 반납`,keyBack]);else A.push(['💬 직원한테 인사',()=>{const st=NPC.find(n=>n.role==='staff');if(st)talk(st);}]);}
     if(n.k==='exit'&&!H)A.push([T.checked?'🌙 집에 가기':'🌙 그냥 집에 가기',leave]);
-    if(n.k==='locker'&&!H){if(!T.lockOpen)A.push([`🔑 ${n.o.n}번 락커 열기`,()=>lockerDoor(true)]);else{A.push(['🚪 락커 닫기',()=>lockerDoor(false)]);pk={t:'outfit',title:'👕 갈아입기',lab:OUTK.map(k=>OUT[k].n),list:OUTK.map((k,i)=>[i,k===T.outfit?0:1])};}}
+    if(n.k==='locker'&&!H){if(!T.lockOpen)A.push([`🔑 ${n.o.n}번 락커 열기`,()=>lockerDoor(true)]);else{A.push(['🚪 락커 닫기',()=>lockerDoor(false)]);pk={t:'outfit',title:'👕 갈아입기',lab:OUTK.map(k=>OUT[k]['n'+me.g]||OUT[k].n),list:OUTK.map((k,i)=>[i,k===T.outfit?0:1])};}}
     if(n.k==='scale'&&!H)A.push(['⚖️ 체중 재기',()=>weigh(n.o)]);
     if(n.k==='bin')A.push(T.towelUsed?['🧺 수건 반납',towelBin]:['🧺 사용한 수건함',null]);
-    if(n.k==='dryer'&&!H)A.push(T.wet?['💨 머리 말리기',()=>startDryer(n.o)]:['🪞 거울 보기',()=>{me.yaw=Math.PI;bubble(me,T.pump>.5?'오늘 펌핑 미쳤다…':me.g==='m'?'음… 오늘도 잘생겼…다?':'음… 오늘 피부 괜찮은데?',1800);}]);
-    if(n.k==='shower'&&!H)A.push(n.o.user||n.o.rT>0?['🚿 사용 중',null]:['🚿 샤워하기',()=>startShower(n.o)]);if(n.k==='talk')A.push(['💬 말 걸기',()=>talk(n.o)]);if(n.k==='hi')A.push([`👋 ${String(n.o.pr.n).slice(0,10)} 님께 인사`,()=>{face(n.o.P.pos.x,n.o.P.pos.z);busy('wave',2.2);bubble(me,pick(['안녕하세요! 👋','같이 운동해요 💪','오 반가워요!']),2200);}]);}
+    if(n.k==='dryer'&&!H&&n.o.busy)A.push(['⏳ 드라이기 언제 끝나요?',()=>askWait(n.o.busy)]);else if(n.k==='dryer'&&!H)A.push(T.wet?['💨 머리 말리기',()=>startDryer(n.o)]:['🪞 거울 보기',()=>{me.yaw=Math.PI;bubble(me,T.pump>.5?'오늘 펌핑 미쳤다…':me.g==='m'?'음… 오늘도 잘생겼…다?':'음… 오늘 피부 괜찮은데?',1800);}]);
+    if(n.k==='shower'&&!H)A.push(n.o.sing?['✊ 똑똑 (언제 나와요?)',()=>{const sh=n.o;noise(.08,600,'bandpass',.4,0,2);noise(.08,600,'bandpass',.4,.18,2);note('knock');setTimeout(()=>bubble(sh.anchor,pick(['금방 나가요~ (15분째)','아 네~ 거의 다 했어요~','(못 들은 척 노래 계속)','♪ 조금만~ 기다려~']),2400),900);}]:n.o.user||n.o.rT>0?['🚿 사용 중',null]:['🚿 샤워하기',()=>startShower(n.o)]);if(n.k==='talk')A.push(['💬 말 걸기',()=>talk(n.o)]);if(n.k==='hi')A.push([`👋 ${String(n.o.pr.n).slice(0,10)} 님께 인사`,()=>{face(n.o.P.pos.x,n.o.P.pos.z);busy('wave',2.2);bubble(me,pick(['안녕하세요! 👋','같이 운동해요 💪','오 반가워요!']),2200);}]);}
   if(T.scene&&T.scene.pk)pk=T.scene.pk;
   if(H&&!A.length)A.push([`⬇ ${H.kg}kg 바닥에 내려놓기`,()=>{const m=T.hold.m;T.hold=null;m.position.copy(me.pos).addScaledVector(frameOf(me.yaw).f,.5);m.position.y=PLATE[m.kg][1]/2+.002;m.quaternion.identity();ST.floor.push({kg:m.kg,m});clank(.35);}]);
   [['act',0],['act2',1]].forEach(([id,i])=>{const b=$(id),a=A[i];const l=a?a[0]:'';if(b.dataset.l!==l){b.dataset.l=l;b.textContent=l;}b.style.display=a?'block':'none';b.disabled=!(a&&a[1]);b._fn=a&&a[1];});
@@ -664,7 +684,7 @@ function goHome(){if(T.hold){bubble(me,'원판은 제자리에…',1400);return;
 const fmtClock=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(Math.floor(m%60)).padStart(2,'0')}`;
 /* ================= crowd ================= */
 function walkTo(n,x,z,cb){n.walk={tgt:V(x,0,z),cb};}
-function npcUpdate(n,dt){const P=n;const t=n.task;
+function npcUpdate(n,dt){const P=n;const t=n.task;if(n.dev&&me&&mode==='world'&&!T.today.has(n.dev)&&Math.hypot(me.pos.x-n.pos.x,me.pos.z-n.pos.z)<2.8)note(n.dev);
   if(n.walk){P.mixer.update(dt);const d=n.walk.tgt.clone().sub(n.pos);d.y=0;const L=d.length();if(L<.15){const cb=n.walk.cb;n.walk=null;play(n,'idle');cb&&cb();}else{n.pos.addScaledVector(d.normalize(),Math.min(L,dt*(n.task&&n.task.k==='spot'?3.4:1.2)));n.yaw=Math.atan2(d.x,d.z);collide(n.pos,.28);play(n,n.task&&n.task.k==='spot'?'run':'walk');}P.root.position.copy(n.pos);P.root.rotation.set(0,n.yaw,0);bubbleUpdate(n,dt);return;}
   if(t){t.t+=dt;const k=t.k,st=t.st;
     if(k==='tread'){st.spd=t.spd;st.belt.material.map.offset.y-=t.spd/3.6*dt/1.6*3;drawScr(st);n.pos.set(st.x,st.deck,st.z);n.yaw=Math.PI;play(n,t.spd>7?'run':'walk',{ts:t.spd>7?t.spd/11:t.spd/4.6});P.mixer.update(dt);P.root.position.copy(n.pos);P.root.rotation.set(0,n.yaw,0);}
@@ -676,10 +696,18 @@ function npcUpdate(n,dt){const P=n;const t=n.task;
     else if(k==='row'){poseRow(P,st,.5+.5*Math.sin(t.t*1.7),dt);}
     else if(k==='lat'){poseLat(P,st,.5+.5*Math.sin(t.t*1.5),dt);}
     else if(k==='press'){posePress(P,st,.5+.5*Math.sin(t.t*1.6),dt);}
-    else if(k==='curl'){if(!t.db){t.db=[dumbbell(t.kg),dumbbell(t.kg)];t.db.forEach(d=>S.add(d));}poseCurl(P,t.db,(t.t*.35)%1,dt,0,true);}
+    else if(k==='curl'){if(!t.db){t.db=[dumbbell(t.kg),dumbbell(t.kg)];t.db.forEach(d=>S.add(d));}poseCurl(P,t.db,(t.t*.35)%1,dt,0,true);
+      if(t.rack&&(t.t>t.dur||(n.hurry||0)>=3)){t.db.forEach(d=>S.remove(d));t.rack.user=null;n.task=null;n.rest=rnd(30,45);if(n.hurry>=3)bubble(n,'아 알겠어요 쓰세요 ㅡㅡ',2200);n.hurry=0;n.pos.set(t.rack.x+.9,0,t.rack.z+1.3);}}
+    else if(k==='slap'){const sv=Math.max(0,Math.sin(t.t*3.2));n.pos.set(-13.42-.2*sv,0,-1.2);n.yaw=Math.PI/2;base(P,'idle',dt);rotWorld(P.B.Bip01_Spine,qAxis(V(0,0,1),-.12*sv));if(sv>.97&&!t.hit){t.hit=1;if(me&&Math.hypot(me.pos.x-n.pos.x,me.pos.z-n.pos.z)<9){noise(.14,170,'lowpass',.4);tone(75,50,.12,.2);}if(Math.random()<.12)bubble(n,'(쿵… 쿵…) 아이고 시원하다',2000);}if(sv<.5)t.hit=0;}
+    else if(k==='footdry'){n.pos.set(9.2,0,11.5);n.yaw=0;const {f,rt,B}=seated(P,null,V(9.2,.47,11.5),V(9.2,.02,12.0),dt,.6);const ft=wp(B.RFoot);const w=Math.sin(t.t*6)*.05;const tg=ft.clone().add(V(0,.3+w,0)).addScaledVector(f,.1).addScaledVector(rt,-.08);
+      ik2(B.RUpperArm,B.RForearm,B.RHand,tg,wp(B.RUpperArm).addScaledVector(rt,-.6).add(V(0,-.3,0)));t.dr.position.copy(wp(B.RHand));t.dr.lookAt(ft);nearLoop(t,n,3600);if(Math.random()<dt*.07&&me&&me.pos.distanceTo(n.pos)<6)bubble(n,pick(n.lines),2400);}
+    else if(k==='hair'){const d=t.d;n.pos.set(d.x,0,d.z);n.yaw=Math.PI;base(P,'idle',dt);const B=P.B,{f,r}=frameOf(n.yaw);const h=wp(B.Bip01_Head);const w=Math.sin(t.t*7);
+      ik2(B.RUpperArm,B.RForearm,B.RHand,h.clone().addScaledVector(r,-.24).addScaledVector(f,.07+w*.04).add(V(0,.03+w*.03,0)),wp(B.RUpperArm).addScaledVector(r,-.6).add(V(0,-.4,0)));d.m.position.copy(wp(B.RHand));d.m.lookAt(h);
+      ik2(B.LUpperArm,B.LForearm,B.LHand,h.clone().addScaledVector(r,.13).add(V(0,.1+Math.sin(t.t*9)*.03,0)),wp(B.LUpperArm).addScaledVector(r,.6).add(V(0,-.4,0)));nearLoop(t,n,3800);
+      if((n.hurry||0)>=3){t.snd&&t.snd();d.busy=null;d.m.position.copy(d.home);d.m.quaternion.copy(d.hq);bubble(n,'아 네네~ 쓰세요 (머리 반만 말림)',2400);n.hurry=0;n.pos.set(d.x-2.2,0,10.6);n.task={k:'anim',anim:'phone',dur:1e9,t:0,call:1};}}
     else if(k==='spot'){const X=T.ex;const bw=st.g.localToWorld(st.bar.position.clone());base(P,'idle',dt);for(const [s,sx] of [['L',1],['R',-1]])ik2(P.B[s+'UpperArm'],P.B[s+'Forearm'],P.B[s+'Hand'],bw.clone().add(V(-sx*.18,0,0)),wp(P.B[s+'UpperArm']).add(V(0,-.6,-.4)));
       if(X&&X.k==='bench'){X.fail=0;X.rt=1;X.r=Math.min(1,X.r+dt*.55);if(X.r>.97&&!t.done){t.done=1;bubble(n,'좋아요! 오늘은 여기까지~',2200);setTimeout(()=>{if(T.ex===X){T.stam=Math.max(T.stam,.25);endEx();}n.task=null;},1600);}}else if(!t.done){t.done=1;n.task=null;}}
-    else if(k==='anim'){base(P,t.anim,dt);if(t.t>t.dur){n.task=null;n.rest=rnd(2,6);}}
+    else if(k==='anim'){base(P,t.anim,dt);if(t.call&&n.calls){t.ct=(t.ct||rnd(1,3))-dt;if(t.ct<=0){t.ct=rnd(3.5,6);if(me&&me.pos.distanceTo(n.pos)<10)bubble(n,pick(n.calls),2600);}}if(t.gossip){t.gt=(t.gt||1)-dt;if(t.gt<=0){t.gt=rnd(3.5,5);if(me&&me.pos.distanceTo(n.pos)<9)bubble(Math.random()<.5?n:t.gossip,pick(GOSSIP),3000);}}if(t.t>t.dur){n.task=null;n.rest=rnd(2,6);}}
     bubbleUpdate(n,dt);return;}
   base(P,'idle',dt);n.rest=(n.rest||0)-dt;if(n.rest<=0)npcBrain(n);bubbleUpdate(n,dt);}
 function npcBrain(n){n.rest=rnd(4,9);const R=n.role;
@@ -687,6 +715,8 @@ function npcBrain(n){n.rest=rnd(4,9);const R=n.role;
   if(R==='lifter'){const st=n.fav;if(!st.user&&(!T.ex||T.ex.st!==st)){walkTo(n,st.x+.75,st.z+.3,()=>{if(!st.user){if(st.wet){clearWet(st);bubble(n,'(쓱쓱 닦고)',1500);}st.user=n;n.task={k:st.kind,st,t:0};if(st.kind==='bench'&&st.bar.L.length===0){st.bar.L=[20,20];st.bar.Rt=[20,20];renderBar(st.bar);}}});}else walkTo(n,rnd(-9,-2),-6.5,()=>{n.yaw=Math.PI;n.task={k:'anim',anim:pick(['cheer','look','stretch']),dur:4.5,t:0};if(Math.random()<.5)bubble(n,pick(['(거울 보며 팔 힘 꽉)','오늘 펌핑 미쳤다','하체는… 내일 하자']),2200);});return;}
   if(R==='walker'){const spots=[[ST.water.x-.5,ST.water.z,'drink'],[rnd(-6,6),rnd(2,5),'look'],[ST.mat.x,ST.mat.z,'stretch'],[rnd(-8,-3),-6.6,'photo']];const s=pick(spots);walkTo(n,s[0],s[1],()=>{n.task={k:'anim',anim:s[2],dur:5,t:0};});return;}
   if(R==='chat'){n.yaw=Math.atan2(n.mate.pos.x-n.pos.x,n.mate.pos.z-n.pos.z);n.task={k:'anim',anim:pick(['idle','look','breathe']),dur:rnd(4,7),t:0};if(Math.random()<.45)bubble(n,pick(n.lines),2600);return;}
+  if(R==='curlrack'){const st=ST.squat[0];if(!st.user&&!(T.ex&&T.ex.st===st)&&Math.random()<.75){walkTo(n,st.x,st.z+.45,()=>{if(st.user||(T.ex&&T.ex.st===st)){n.rest=5;return;}st.user=n;n.yaw=Math.PI;n.task={k:'curl',kg:8,t:0,rack:st,dur:rnd(60,90)};});}else walkTo(n,rnd(-9,-3),rnd(-3,0),()=>{n.task={k:'anim',anim:'look',dur:6,t:0};});return;}
+  if(R==='caller'){const go=()=>{n.task={k:'anim',anim:'phone',dur:rnd(7,12),t:0,call:1};};if(Math.random()<.6)walkTo(n,rnd(-6,10),rnd(-1,5),go);else go();return;}
   if(R==='staff'||R==='locker'){n.task={k:'anim',anim:pick(['idle','look','breathe']),dur:rnd(4,8),t:0};return;}
   if(R==='stretch'){n.task={k:'anim',anim:pick(['stretch','breathe','look']),dur:6,t:0};return;}}
 /* ================= multiplayer: everyone who has this page open (room capability) ================= */
@@ -812,7 +842,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000)*(window.__ts||1);last=
      add('m301','locker',{lines:['하체 했더니 바지가 안 올라가요 ㅋㅋ','드라이기 오른쪽 거 바람 세요','샤워실 맨 끝 칸 수압 좋아요']}).pos.set(8.2,0,10.0);
      add('f013','locker',{lines:['드라이기 쓰실래요? 저 다 했어요','오늘 사람 진짜 많죠','샤워실 맨 끝 칸 물 잘 나와요']}).pos.set(-8.2,0,10.0);}
     pr();await makeMe();pr();me.pos.set(0,0,14.1);me.yaw=Math.PI;me.root.position.copy(me.pos);
-    READY=true;$('loadBox').hidden=true;$('startBtn').disabled=false;window.__ok=1;mpInit();}
+    READY=true;$('loadBox').hidden=true;$('startBtn').disabled=false;window.__ok=1;mpInit();loadVillains().then(()=>{window.__vil=1;});}
   catch(e){$('loadTxt').textContent='불러오지 못했어요: '+e.message;console.error(e);}})();
 requestAnimationFrame(loop);
 window.__g={ANX,LOCK,SHOWER,OUT,applyOutfit,changeTo,checkIn,startShower,startDryer,weigh,markWet,wipe,zoneOf,get T2(){return T;},MP,remoteSync,faint,dizzyAdd,T,ST,NPC,get me(){return me;},cam,V,THREE,startEx,endEx,WIN,KEY,renderBar,barKg,loadSleeve,sleeves,takeFromTree,holdPlate,get mode(){return mode;}};
