@@ -117,7 +117,8 @@ import {clone as SKC} from 'three/addons/utils/SkeletonUtils.js';
 const $=id=>document.getElementById(id);const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[(Math.random()*a.length)|0];
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);const std=o=>new THREE.MeshStandardMaterial(o);
 /* ---------- renderer ---------- */
-const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const LOW=matchMedia('(pointer:coarse)').matches||Math.min(innerWidth,innerHeight)<700;const Q={lv:0,pr:Math.min(LOW?1.25:2,devicePixelRatio||1)};
+const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:!LOW,powerPreference:'high-performance'});R.setPixelRatio(Q.pr);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;R.shadowMap.enabled=true;R.shadowMap.type=LOW?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 const S=new THREE.Scene();S.background=new THREE.Color(0x2a1e14);S.fog=new THREE.Fog(0x3a2a1a,4,11);S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.35;
 const cam=new THREE.PerspectiveCamera(60,1,.02,200);
 function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?Math.min(78,2*Math.atan(Math.tan(25*Math.PI/180)/cam.aspect)*180/Math.PI):55;cam.updateProjectionMatrix();}addEventListener('resize',resize);resize();
@@ -307,7 +308,7 @@ function msg(t){const e=$('msg');e.textContent=t;e.classList.remove('on');void e
 let sayH=0;function say(t,ms=2200){const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(sayH);sayH=setTimeout(()=>e.classList.remove('on'),ms);}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}
 /* 목장 일기 */
-const DEV={first:'🥛 첫 우유',l1:'🍼 1리터 달성',l5:'🪣 5리터 달성',l10:'🏆 10리터 달성',warm:'🤲 손 비벼 녹이기',cold:'🥶 찬 손에 무순이 움찔',letdown:'💧 젖 내림 성공',bunt:'👊 밑동 툭툭',calf:'📣 반장 호통에 젖이 핑',pet:'🤚 무순이 쓰다듬기',moo:'🔊 무 우는 소리 듣기',slap:'💥 무청 따귀',swat:'🖐 손으로 파리 잡기',fly:'🪰 꼬리로 파리 쫓기',tired:'💪 팔 저림',rough:'😠 너무 세게 짬',save:'🪣 양동이 사수',kick:'💥 무가 양동이를 침',hair:'🌱 무청 풍덩',strain:'🧺 거름천에 거르기',pour:'🥛 우유통에 붓기',poop:'🪨 흙덩이 우수수',pee:'💦 무즙 튐',walk:'🔄 무순이 회전',w_badge:'🪪 사원증 받기',w_suit:'👕 위생복 착용',w_in:'🕘 출근 카드',w_air:'💨 에어샤워 통과',w_hall:'😳 공장 입장… 무?',w_boss:'👷 박반장 첫인사',w_fill:'🥛 우유통 채우기',w_deliver:'🛢️ 집유 탱크 납품',w_drink:'🥛 무우유 시음',w_talk:'💬 동료와 수다',rude:'😤 인사 없이 짜다 혼남',t_spray:'🚿 아무 데나 물 뿌리기',t_sq:'✊ 손에 든 무 짜기',t_grab:'🥔 무 하나 집기',t_dry:'🥔 무 한 개 다 짜기',t_milkface:'🥛 사람한테 무우유 발사',t_milkmu:'🥛 무순이한테 무우유 발사',t_waterMu:'🚿 무순이 물 샤워',sq_farmmu:'✊ 흙 무 짜기',wa_farmmu:'🚿 흙 무 씻기',sq_pail:'✊ 양동이 찌그러뜨리기',wa_pail:'🚿 양동이 씻기',wa_musun:'🚿 무순이 목욕',wa_mirror:'🚿 거울 닦기',sq_sponge:'✊ 스펀지 짜기',wa_sponge:'🚿 스펀지 헹구기',sq_bottle:'✊ 우유병 뚜껑 날리기',wa_bottle:'🚿 병 헹구기',sq_leaf:'✊ 무청 즙',wa_leaf:'🚿 무청 씻기',sq_baby:'✊ 샘플 #7 …',wa_baby:'🚿 샘플 #7 씻기',sq_duck:'✊ 오리 삑',wa_duck:'🚿 오리 목욕',wa_car:'🚿 경비 아저씨 세차',sq_boss:'✊ 반장 어깨 주무르기',wa_boss:'🚿 반장한테 물 뿌리기',sq_guard:'✊ 경비 아저씨 안마',wa_guard:'🚿 경비 아저씨 물벼락',sq_coworker:'✊ 동료 안마',wa_coworker:'🚿 동료 물장난',w_wash:'🧼 손 씻기 30초',w_boot:'🥾 장화 소독',w_lunch:'🍱 무 천지 점심',w_coffee:'☕ 믹스커피',w_vend:'🥤 무럭 자판기',w_tv:'📺 신입 교육 영상',w_board:'📌 게시판 구경',w_lab:'🚪 원료연구실 엿보기',w_ghost:'🕯 하얀 작업복을 봤다',w_petrad:'🤚 무순이 쓰다듬기',w_slip:'💦 무즙에 미끄덩',w_crouch:'🧎 3번 뿌리 앞에 앉기',w_first:'🥛 무에서 첫 우유',w_rough:'😣 너무 세게 짬',w_slap:'💥 무청 따귀',w_out:'🕔 첫 퇴근',calm:'😍 무순이 기분 최고',dip:'🧴 젖꼭지 소독 마무리'};
+const DEV={first:'🥛 첫 우유',l1:'🍼 1리터 달성',l5:'🪣 5리터 달성',l10:'🏆 10리터 달성',warm:'🤲 손 비벼 녹이기',cold:'🥶 찬 손에 무순이 움찔',letdown:'💧 젖 내림 성공',bunt:'👊 밑동 툭툭',calf:'📣 반장 호통에 젖이 핑',pet:'🤚 무순이 쓰다듬기',moo:'🔊 무 우는 소리 듣기',slap:'💥 무청 따귀',swat:'🖐 손으로 파리 잡기',fly:'🪰 꼬리로 파리 쫓기',tired:'💪 팔 저림',rough:'😠 너무 세게 짬',save:'🪣 양동이 사수',kick:'💥 무가 양동이를 침',hair:'🌱 무청 풍덩',strain:'🧺 거름천에 거르기',pour:'🥛 우유통에 붓기',poop:'🪨 흙덩이 우수수',pee:'💦 무즙 튐',walk:'🔄 무순이 회전',w_badge:'🪪 사원증 받기',w_suit:'👕 위생복 착용',w_in:'🕘 출근 카드',w_air:'💨 에어샤워 통과',w_hall:'😳 공장 입장… 무?',w_boss:'👷 박반장 첫인사',w_fill:'🥛 우유통 채우기',w_deliver:'🛢️ 집유 탱크 납품',w_drink:'🥛 무우유 시음',w_talk:'💬 동료와 수다',rude:'😤 인사 없이 짜다 혼남',t_spray:'🚿 아무 데나 물 뿌리기',t_sq:'✊ 손에 든 무 짜기',t_grab:'🥔 무 하나 집기',t_dry:'🥔 무 한 개 다 짜기',t_milkface:'🥛 사람한테 무우유 발사',t_milkmu:'🥛 무순이한테 무우유 발사',t_waterMu:'🚿 무순이 물 샤워',sq_farmmu:'✊ 흙 무 짜기',wa_farmmu:'🚿 흙 무 씻기',sq_pail:'✊ 양동이 찌그러뜨리기',wa_pail:'🚿 양동이 씻기',wa_musun:'🚿 무순이 목욕',wa_mirror:'🚿 거울 닦기',sq_sponge:'✊ 스펀지 짜기',wa_sponge:'🚿 스펀지 헹구기',sq_bottle:'✊ 우유병 뚜껑 날리기',wa_bottle:'🚿 병 헹구기',sq_leaf:'✊ 무청 즙',wa_leaf:'🚿 무청 씻기',sq_baby:'✊ 샘플 #7 …',wa_baby:'🚿 샘플 #7 씻기',sq_duck:'✊ 오리 삑',wa_duck:'🚿 오리 목욕',wa_car:'🚿 경비 아저씨 세차',sq_boss:'✊ 반장 어깨 주무르기',wa_boss:'🚿 반장한테 물 뿌리기',sq_guard:'✊ 경비 아저씨 안마',wa_guard:'🚿 경비 아저씨 물벼락',sq_coworker:'✊ 동료 안마',wa_coworker:'🚿 동료 물장난',w_wash:'🧼 손 씻기 30초',w_boot:'🥾 장화 소독',w_lunch:'🍱 무 천지 점심',w_coffee:'☕ 믹스커피',w_vend:'🥤 무럭 자판기',w_tv:'📺 신입 교육 영상',w_board:'📌 게시판 구경',w_lab:'🚪 원료연구실 엿보기',w_ghost:'🕯 하얀 작업복을 봤다',w_petrad:'🤚 무순이 쓰다듬기',w_slip:'💦 무즙에 미끄덩',w_crouch:'🧎 3번 뿌리 앞에 앉기',w_first:'🥛 무에서 첫 우유',w_rough:'😣 너무 세게 짬',w_slap:'💥 무청 따귀',w_out:'🕔 첫 퇴근',calm:'😍 무순이 기분 최고',dip:'🧴 곁뿌리 소독 마무리'};
 let DIARY={};try{DIARY=JSON.parse(localStorage.getItem('mu_diary')||'{}');}catch(e){}
 function note(k){if(k==='first'&&mode==='play'&&!G.today.has('pet')){setTimeout(()=>{say('📣 (반장) 신입! 인사도 안 하고 짜요? 무순이 섭섭해해요',2800);if(window.__g)0;},900);cow.mood=Math.max(0,cow.mood-20);setTimeout(()=>note('rude'),0);}G.today.add(k);const first=!DIARY[k];DIARY[k]=(DIARY[k]||0)+1;try{localStorage.setItem('mu_diary',JSON.stringify(DIARY));}catch(e){}if(first&&(mode==='play'||mode==='world'))toast('📔 '+DEV[k]);}
 function diaryHTML(){const n=Object.keys(DEV).filter(k=>DIARY[k]).length;return `<h2>📔 근무 일지</h2><p>지금까지 짠 우유 <b>${AV.life.toFixed(1)}L</b> · 겪은 일 ${n}/${Object.keys(DEV).length}</p><div class="dgrid">${Object.entries(DEV).map(([k,v])=>`<div class="${DIARY[k]?'':'no'}">${DIARY[k]?v:'???'}</div>`).join('')}</div>`;}
@@ -328,7 +329,7 @@ function teatFree(i,h){return !hands.some(o=>o!==h&&o.att===i);}
 function pickTeat(h,rad){let best=-1,bd=rad;for(const [a,b] of [[0,2],[1,3]]){let i=teats[a].milk>.1||teats[b].milk<=.1?a:b;if(!teatFree(i,h))i=i===a?b:a;if(!teatFree(i,h))continue;gripPoint(i,_gp);const d=Math.hypot(_gp.x-h.p.x,_gp.y-h.p.y);if(d<bd){bd=d;best=i;}}return best;}
 function grab(h,i){h.att=i;h.armed=true;h.g=0;h.anchor=null;tone(300,240,.06,.08,'sine');teats[i].vz+=.4;
   if(!G.warm){G.warm=true;cowFlinch();return;}
-  if(!G.tutGrab){G.tutGrab=1;say(G.let<.45?'잡았다! 근데 젖이 아직 안 돌았어… 젖통을 먼저 문지르면 더 잘 나와요':'잡았다! 위에서부터 꾹— 쥐면서 아래로 쓸어내리기',2600);}}
+  if(!G.tutGrab){G.tutGrab=1;say(G.let<.45?'잡았다! 근데 젖이 아직 안 돌았어… 무 밑동을 먼저 문지르면 더 잘 나와요':'잡았다! 위에서부터 꾹— 쥐면서 아래로 쓸어내리기',2600);}}
 function letGo(h){if(h.att>=0){teats[h.att].aimT=0;gripPoint(h.att,h.p);h.p.y-=.03;h.p.z=.17;}h.att=-1;h.g=0;h.gt=0;h.keyG=0;h.armed=true;h.anchor=null;}
 const releaseHands=()=>hands.forEach(letGo);
 function cowFlinch(){cowPlay('Idle_HitReact_Left',{once:true});G.shake=.3;noise(.2,500,'lowpass',.4);cow.mood=clamp(cow.mood-8,0,100);releaseHands();msg('움찔!');say('🥶 차가워! 무순이가 움찔했다 (손을 먼저 비벼 녹일걸…)',2600);note('cold');}
@@ -343,7 +344,7 @@ function handInput(dt){const k=wpp()*.75;const st=G.station;
       // the udder is solid: rubbing it is the pre-milking massage that brings the milk down
       udder.getWorldPosition(_uc);const bag=udder.userData.bag;const rx=bag.scale.x+.02,ry=bag.scale.y+.015;const ex=(h.p.x-_uc.x)/rx,ey=(h.p.y-_uc.y)/ry,er=Math.hypot(ex,ey)||1;
       const above=h.p.y>_uc.y-.04;h.onBag=er<1.22;if(er<1&&above){h.p.x=_uc.x+ex/er*rx;h.p.y=_uc.y+ey/er*ry;}
-      if(h.onBag&&h.speed>.06){if(!G.warm){G.warm=true;cowFlinch();}else{G.let=Math.min(1,G.let+dt*Math.min(h.speed,1.2)*.38);bag.userData.squish=(bag.userData.squish||0)+dt*2;if(!G.tutBag){G.tutBag=1;say('젖통 마사지 중… 젖이 돌기 시작한다',2000);}}}
+      if(h.onBag&&h.speed>.06){if(!G.warm){G.warm=true;cowFlinch();}else{G.let=Math.min(1,G.let+dt*Math.min(h.speed,1.2)*.38);bag.userData.squish=(bag.userData.squish||0)+dt*2;if(!G.tutBag){G.tutBag=1;say('무 밑동 마사지 중… 젖이 돌기 시작한다',2000);}}}
       if(h.speed>.8&&h.fat>0)h.fat=Math.max(0,h.fat-dt*.35);
       if(h.speed>.45)G.flies.forEach(f=>{if(f.land&&Math.hypot(f.p.x-h.p.x,f.p.y-h.p.y)<.075)f.dead=true;});
       if(key||(t&&h.speed<.35)){const ti=pickTeat(h,.038);if(ti>=0)grab(h,ti);}
@@ -376,7 +377,7 @@ function fire(h,T,speed){const rough=speed>14,weak=speed<3.2||h.fat>.85;G.squirt
   h.fat=Math.min(1,h.fat+(rough?.07:.035));if(h.fat>.8&&!h.tiredSaid){h.tiredSaid=1;say('💪 팔이 저려온다… 손을 놓고 탈탈 털어주자',2200);note('tired');}if(h.fat<.4)h.tiredSaid=0;
   if(rough){G.rough++;cow.mood-=6;if(G.rough%3===1){say(pick(['무우웅!! (너무 세!)','무순이가 움찔한다','(무가 크게 출렁인다…)']),1500);note('rough');}if(cow.mood<22&&!cow.kicked&&Math.random()<.55)kick();}
   else if(!weak){cow.mood+=.6;const other=hands[1-hands.indexOf(h)];if(other.lastFire&&performance.now()-other.lastFire<900)cow.mood+=.5;}
-  if(G.let<.35&&!G.tutLet&&G.squirts>3){G.tutLet=1;say('찔끔찔끔… 손으로 젖통을 문질러 마사지하면 젖이 내려와요',2600);}
+  if(G.let<.35&&!G.tutLet&&G.squirts>3){G.tutLet=1;say('찔끔찔끔… 손으로 무 밑동을 문질러 마사지하면 젖이 내려와요',2600);}
   if(G.squirts===8&&!G.tutAim){G.tutAim=1;setTimeout(()=>say('💡 잡은 채 옆으로 밀면 줄기 방향이 꺾여요',2200),1800);}
   h.lastFire=performance.now();if(!G.firstT){G.firstT=1;note('first');}}
 /* ---------- cow behaviour ---------- */
@@ -433,7 +434,7 @@ function dogUpdate(dt){if(!dog)return;dog.mix.update(dt);const D=dog;const st=G.
   if(D.state==='come'||D.state==='leave'||D.state==='begCome'){const tgt=D.state==='come'?V(puddle.position.x-.25,0,puddle.position.z+.15):D.state==='begCome'?V(.25+st-.47,0,.06):V(-4.2,0,1.6);const d=tgt.clone().sub(D.pos);d.y=0;const L=d.length();
     if(L>.05){D.pos.addScaledVector(d.normalize(),Math.min(L,dt*1.2));D.root.rotation.y=Math.atan2(d.x,d.z);}
     else if(D.state==='come'){D.state='lick';D.t=0;D.play('Eating');D.root.rotation.y=Math.PI/2;}
-    else if(D.state==='begCome'){D.state='beg';D.t=0;D.play('Idle_2');D.root.rotation.y=Math.PI/2;D.root.position.copy(D.pos);D.root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(D.root,true);D.mouth=V(bb.max.x-.05,bb.max.y-.1,D.pos.z);tone(900,1300,.12,.06,'triangle');tone(900,1400,.1,.06,'triangle',.18);say('🐕 강아지가 와서 침 흘리며 쳐다본다… 젖꼭지를 옆으로 꺾어 쏴줄까?',3000);}
+    else if(D.state==='begCome'){D.state='beg';D.t=0;D.play('Idle_2');D.root.rotation.y=Math.PI/2;D.root.position.copy(D.pos);D.root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(D.root,true);D.mouth=V(bb.max.x-.05,bb.max.y-.1,D.pos.z);tone(900,1300,.12,.06,'triangle');tone(900,1400,.1,.06,'triangle',.18);say('🐕 강아지가 와서 침 흘리며 쳐다본다… 곁뿌리를 옆으로 꺾어 쏴줄까?',3000);}
     else{D.state='away';D.root.visible=false;}}
   if(D.state==='beg'){D.t+=dt;if(Math.random()<dt*.3)tone(1000,1500,.12,.04,'triangle');if(D.t>32||D.caught>=30){if(D.caught>=30){say('🐕 배부른 강아지가 꼬리 치며 간다',1800);note('dogfeed');}D.state='leave';D.play('Walk');}}
   if(D.state==='lick'){D.t+=dt;puddleL=Math.max(0,puddleL-dt*.08);if(Math.random()<dt*3)noise(.05,1800,'bandpass',.08);if(D.t>1&&!D.noted){D.noted=1;note('dog');say('🐕 할짝할짝… 쏟은 우유를 다 먹고 있다',2000);}if(puddleL<=.02){D.state='leave';D.noted=0;D.play('Walk');}}
@@ -447,7 +448,7 @@ function updAct(){let k='pet',l='🤚 무순이 쓰다듬기';
   else if(BK.tipping&&BK.tipT>1)k='right',l='🪣 양동이 세우기';
   else if(BK.pour>0)k='none',l='🥛 붓는 중…';
   else if(BK.L>=BK.cap*.8||(allEmpty()&&BK.L>.2))k='pour',l=G.dirt>.05?'🧺 거름천에 걸러 붓기':'🥛 우유통에 붓기';
-  else if(allEmpty()&&!G.done)k='dip',l='🧴 젖꼭지 소독하고 마무리';
+  else if(allEmpty()&&!G.done)k='dip',l='🧴 곁뿌리 소독하고 마무리';
   else if(Math.abs(cow.targX-cow.offX)>.05&&cow.walkT<=0)k='follow',l='🪑 의자 당겨 앉기';
   actKind=k;const b=$('act');if(b.dataset.l!==l){b.dataset.l=l;b.textContent=l;}b.disabled=k==='none';}
 function doAct(){if(mode==='world'){ac();const f=$('act')._fn;if(f)f();return;}if(mode!=='play')return;ac();const k=actKind;
@@ -456,7 +457,7 @@ function doAct(){if(mode==='world'){ac();const f=$('act')._fn;if(f)f();return;}i
   else if(k==='save'){BK.save=3.6;cow.stomp=0;releaseHands();noise(.15,400,'lowpass',.3);say('양동이를 휙 빼냈다!',1200);setTimeout(()=>{if(mode!=='play')return;noise(.25,150,'lowpass',.7);G.shake=.25;msg('쿵!');say('무 밑동이 양동이 자리를 쿵 쳤다… 휴, 사수!',2000);note('save');},800);}
   else if(k==='pour'){BK.pour=.001;note('pour');if(G.dirt>.05){G.dirt=0;setTimeout(()=>say('🧺 거름천에 털이랑 지푸라기가 걸러졌다',2000),900);note('strain');}}
   else if(k==='right'){BK.tipping=false;BK.tip=0;BK.slide=0;msg('다시 세웠다');}
-  else if(k==='dip'){G.done=true;G.dipT=0;releaseHands();noise(.4,3000,'highpass',.1);say('🧴 젖꼭지 하나하나 소독약에 퐁당',1800);setTimeout(()=>{moo(1.2,1);showDone();},2200);}
+  else if(k==='dip'){G.done=true;G.dipT=0;releaseHands();noise(.4,3000,'highpass',.1);say('🧴 곁뿌리 하나하나 소독약에 퐁당',1800);setTimeout(()=>{moo(1.2,1);showDone();},2200);}
   else if(k==='follow'){cow.targX=cow.offX;}}
 $('act').addEventListener('click',doAct);
 function showDone(){note('dip');save();msg('🥛 젖짜기 끝!');setTimeout(backToWorld,1300);}
@@ -605,7 +606,7 @@ async function buildWorld(pr){const sc=new THREE.Scene();WD.sc=sc;
   const sky=new GroundProjectedSkybox(tx);sky.scale.setScalar(90);sky.height=2.2;sky.radius=90;sky.renderOrder=-2;sc.add(sky);
   const pm=new THREE.PMREMGenerator(R);sc.environment=pm.fromEquirectangular(tx).texture;sc.environmentIntensity=.7;
   sc.fog=new THREE.Fog(0xcfd5d6,18,75);WD.fogC=[new THREE.Color(0xcfd5d6),new THREE.Color(0x7d8786)];
-  const sun=new THREE.DirectionalLight(0xfff0d8,2.4);sun.position.set(10,20,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:70});sun.shadow.bias=-.0004;sc.add(sun,sun.target);WD.sun=sun;sc.add(new THREE.HemisphereLight(0xd8e8ff,0x6a6a62,.5));
+  const sun=new THREE.DirectionalLight(0xfff0d8,2.4);sun.position.set(10,20,12);sun.castShadow=true;WD.sun=sun;sun.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:70});sun.shadow.bias=-.0004;sc.add(sun,sun.target);WD.sun=sun;sc.add(new THREE.HemisphereLight(0xd8e8ff,0x6a6a62,.5));
   const W2=(w,h,d,m,x,y,z,col)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;sc.add(o);if(col){if(w>d)seg(x-w/2,z,x+w/2,z);else seg(x,z-d/2,x,z+d/2);}return o;};
   const asph=ctex(256,256,(g,w,h)=>{g.fillStyle='#4b4d50';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'0,0,0'},${Math.random()*.12})`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}},[14,14]);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),std({map:asph,roughness:.95}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;sc.add(ground);
@@ -725,7 +726,7 @@ async function buildWorld(pr){const sc=new THREE.Scene();WD.sc=sc;
   const bj=await loadPerson('Gardener_Male_01','m106','m');const ra=WD.myRoot.a;bj.pos.set(RX+Math.cos(ra+.5)*2.3,0,RZ+Math.sin(ra+.5)*2.3);bj.yaw=Math.atan2(RX-bj.pos.x,RZ-bj.pos.z);sc.add(bj.root);play(bj,'idle');WD.people.boss=bj;bj.home=bj.pos.clone();await applyOutfit(bj,'suit');gearUp(bj);circ(bj.pos.x,bj.pos.z,.35);
   bj.lines=['위에서 아래로, 꾹— 쭉. 소랑 똑같아요','무청 조심해요. 따귀 맞으면 붓기 오래가요','다 짠 통은 집유 탱크로~','우리 무순이가 오늘 컨디션 좋네'];bj.next=6;
   pr&&pr();
-  buildTouchables();loreBuild();WD.ready=true;addWorkers();}
+  buildTouchables();loreBuild();optimizeWorld();WD.ready=true;addWorkers();}
 // line workers load in the background so the start isn't slower
 async function addWorkers(){const L=[['Male_Adult_13','m010','m',0],['Female_Adult_14','f017','f',1],['Male_Adult_03','m004','m',3],['Female_Adult_01','f001','f',4],['Male_Adult_14','m012','m',5],['Male_Adult_06','m011','m',6]];
   const lines=[['이 라인 15년 했어요','오늘 무순이 기분 좋네~'],['신입이에요? 금방 손에 익어요','장갑은 두 겹 끼는 게 좋아요'],['나 입사할 때도 이 무였어','(무 젖 짜는 중)'],['가끔 무즙이 섞여 나오면 그날은 공쳐요','점심 무생채래요'],['손목 아프면 반장님한테 말해요','이거 우유 맞아요 ㅎㅎ'],['어제 무청한테 따귀 맞음','(묵묵히 짜는 중)']];
@@ -1029,6 +1030,13 @@ function fade(mid,ms=600){const f=$('fade');f.classList.add('on');setTimeout(()=
 const _f=V(),_mv=V();const fmtClk=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
 function collide(p,r){for(const c of WD.col){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;}}
   for(const [x1,z1,x2,z2] of WD.seg){const ex=x2-x1,ez=z2-z1,L2=ex*ex+ez*ez;let t=((p.x-x1)*ex+(p.z-z1)*ez)/L2;t=clamp(t,0,1);const cx=x1+ex*t,cz=z1+ez*t,dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);if(d<r&&d>1e-4){p.x=cx+dx/d*r;p.z=cz+dz/d*r;}}}
+function optimizeWorld(){const sc=WD.sc;const _s=new THREE.Vector3();WD.zl=[];
+  sc.traverse(o=>{if(o.isMesh&&o.castShadow&&!o.isSkinnedMesh){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(_s);const r=o.geometry.boundingSphere.radius*Math.max(_s.x,_s.y,_s.z);if(r<(LOW?.45:.2))o.castShadow=false;}
+    if((o.isPointLight||o.isSpotLight)&&o.parent===sc)WD.zl.push({l:o,z:zoneOf(o.position)});});WD.lz=null;}
+function lightZones(){const z=zoneOf(WD.me.pos);if(z===WD.lz)return;WD.lz=z;WD.zl.forEach(e=>e.l.visible=e.z===z||(z==='front'&&e.z==='lock')||(z==='lock'&&e.z==='front'));}
+// 5. if the phone still can't keep up, step quality down by itself
+function autoQuality(dt){if(!(mode==='world'||mode==='play')||document.hidden)return;Q.t=(Q.t||0)+dt;Q.n=(Q.n||0)+1;if(Q.t<3)return;const fps=Q.n/Q.t;Q.t=Q.n=0;if(Q.warm===undefined){Q.warm=1;return;}
+  if(fps<30&&Q.lv<3){Q.lv++;if(Q.lv===1){Q.pr=Math.max(1,Q.pr-.25);R.setPixelRatio(Q.pr);resize();}else if(Q.lv===2){Q.pr=Math.min(Q.pr,.85);R.setPixelRatio(Q.pr);resize();}else if(Q.lv===3){if(WD.sun)WD.sun.castShadow=false;sun.castShadow=false;}toast('⚙️ 버벅여서 화질을 한 단계 낮췄어요');}}
 function zoneOf(p){if(p.z>2||Math.abs(p.x)>12)return 'out';if(p.z>-3)return p.x<-2?'lock':'front';return 'hall';}
 function worldUpdate(dt){const me=WD.me,now=performance.now();WD.t+=dt;WD.clk+=dt*1.5;
   if(WIN.look){const t=WIN.look;WD.camYaw-=(t.x-t.lx)*.006;WD.camPitch=clamp(WD.camPitch+(t.y-t.ly)*.004,.08,1.15);t.lx=t.x;t.ly=t.y;}
@@ -1063,7 +1071,7 @@ function worldUpdate(dt){const me=WD.me,now=performance.now();WD.t+=dt;WD.clk+=d
     const dm=Math.hypot(me.pos.x-p.pos.x,me.pos.z-p.pos.z);if(dm<4){const ty=Math.atan2(me.pos.x-p.pos.x,me.pos.z-p.pos.z);let d=ty-p.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));p.yaw+=d*Math.min(1,dt*2);}
     p.root.position.copy(p.pos);p.root.rotation.y=p.yaw;bubbleUpdate(p,dt);});
   // line workers: crouched under the radish, both hands on their root, squeezing in turns
-  WD.workers.forEach(w=>{w.mixer.update(dt);w.root.updateMatrixWorld(true);const r=w.root_;const B=w.B;const t=WD.t*2.2+w.ph;const side=V(-Math.sin(r.a),0,Math.cos(r.a));
+  WD.fr=(WD.fr||0)+1;WD.workers.forEach((w,wi)=>{w._dt=(w._dt||0)+dt;const far=Math.hypot(w.root.position.x-WD.me.pos.x,w.root.position.z-WD.me.pos.z)>9;if(far&&(WD.fr+wi)%3)return;w.mixer.update(w._dt);w._dt=0;w.root.updateMatrixWorld(true);const r=w.root_;const B=w.B;const t=WD.t*2.2+w.ph;const side=V(-Math.sin(r.a),0,Math.cos(r.a));
     for(const [s,k] of [['L',1],['R',-1]]){const ph=Math.max(0,Math.sin(t+(k>0?0:Math.PI)));const tg=r.tip.clone().addScaledVector(side,k*.035).add(V(0,.12-ph*.14,0));
       ik2(B[`Bip01_${s}_UpperArm`],B[`Bip01_${s}_Forearm`],B[`Bip01_${s}_Hand`],tg,wp(B[`Bip01_${s}_UpperArm`]).addScaledVector(side,k*.6).add(V(0,-.5,0)));}
     w.next=(w.next||rnd(5,12))-dt;if(w.next<=0){w.next=rnd(10,20);if(Math.hypot(me.pos.x-w.pos.x,me.pos.z-w.pos.z)<6)bubble(w,pick(w.lines),2600);}
@@ -1106,8 +1114,8 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000)*(window.__ts||1);last=now;
   if(READY&&!paused){
     if(cowMix){cowMix.update(dt);tailUpdate(dt);}if(cowG){cowG.position.x=cow.offX+(cow.twitch>0?Math.sin(now/18)*.004:0);cowG.position.z=cow.stomp>0?Math.sin(now/30)*.005:0;}
-    if(mode==='play'){if(G.rubbing>0){G.rubbing-=dt;if(G.rubbing<=0){G.rubbing=0;G.warm=true;note('warm');say('손이 따뜻해졌다. 손을 위로 올려 젖통을 문질러 보세요',2800);}}handInput(dt);hands.forEach((h,i)=>{if(h.att>=0&&cow.walkT<=0)squeeze(h,i,dt);else{streamUpdate(h,dt);if(!h.stream)h.jet.visible=false;}});if(hands.some(h=>h.att>=0))document.body.classList.add('taught');cowAI(dt);ambience(dt);updAct();hudUpdate();}
-    if(WD.ready){if(mode==='world')worldUpdate(dt);else if(mode==='title')titleCam(dt);}
+    if(mode==='play'){if(G.rubbing>0){G.rubbing-=dt;if(G.rubbing<=0){G.rubbing=0;G.warm=true;note('warm');say('손이 따뜻해졌다. 손을 위로 올려 무 밑동을 문질러 보세요',2800);}}handInput(dt);hands.forEach((h,i)=>{if(h.att>=0&&cow.walkT<=0)squeeze(h,i,dt);else{streamUpdate(h,dt);if(!h.stream)h.jet.visible=false;}});if(hands.some(h=>h.att>=0))document.body.classList.add('taught');cowAI(dt);ambience(dt);updAct();hudUpdate();}
+    autoQuality(dt);if(WD.ready){if(mode==='world'){worldUpdate(dt);lightZones();}else if(mode==='title')titleCam(dt);}
     if(udder){udderUpdate(dt);hands.forEach(h=>handUpdate(h,dt));}
     dropUpdate(dt);bucketUpdate(dt);poopUpdate(dt);flyUpdate(dt);dogUpdate(dt);
     const dp=dust.geometry.attributes.position;for(let i=0;i<dp.count;i++){dp.setY(i,dp.getY(i)+Math.sin(now/1000+i)*.0004);}dp.needsUpdate=true;
