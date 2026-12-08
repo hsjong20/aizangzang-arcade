@@ -747,7 +747,7 @@ function worldUpdate(dt){const me=WD.me,now=performance.now();WD.t+=dt;WD.clk+=d
   if(mag>.12&&!WD.busy){const a=Math.atan2(jx,jy)+WD.camYaw;let d=a-me.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));me.yaw+=d*Math.min(1,dt*10);}
   if(!WD.blowing){_mv.set(Math.sin(me.yaw),0,Math.cos(me.yaw)).multiplyScalar(me.vel*dt);me.pos.add(_mv);collide(me.pos,.32);me.pos.x=clamp(me.pos.x,-17.5,17.5);me.pos.z=clamp(me.pos.z,-21.5,20);}
   // the air shower: walk in suited up and it blows you clean; not suited, the door won't open
-  if(!WD.blown&&Math.abs(me.pos.x-WD.booth.x)<.6&&me.pos.z<-1.2&&me.pos.z>-1.9){if(WD.suit){WD.boothIn[0]=WD.boothIn[2]=99;WD.bdIn.visible=false;}else if(!WD.saidSuit){WD.saidSuit=1;bubble(me,'위생복 안 입으면 안 열리네…',1800);setTimeout(()=>WD.saidSuit=0,3000);}}
+  if(!WD.blown&&Math.abs(me.pos.x-WD.booth.x)<1.0&&me.pos.z<-.3&&me.pos.z>-1.9){if(WD.suit){if(WD.boothIn[0]!==99){tone(700,900,.12,.08,'sine');msg('🚪 에어샤워 문 열림 — 안으로 들어가세요');}WD.boothIn[0]=WD.boothIn[2]=99;WD.bdIn.visible=false;}else if(!WD.saidSuit){WD.saidSuit=1;bubble(me,'위생복 안 입으면 안 열리네…',1800);setTimeout(()=>WD.saidSuit=0,3000);}}
   if(!WD.blown&&WD.suit&&Math.abs(me.pos.x-WD.booth.x)<.5&&me.pos.z<-1.9&&me.pos.z>-2.6)airShower();
   if(WD.airP.visible){WD.airT+=dt;const a=WD.airP.geometry.attributes.position;for(let i=0;i<a.count;i++){const s=i%2?1:-1;const k=((WD.airT*2+i*.137)%1);a.setXYZ(i,WD.booth.x+s*(.55-k*.5),.4+(i%13)*.15,WD.booth.z+Math.sin(i*1.7)*.5);}a.needsUpdate=true;}
   WD.stam=clamp(WD.stam+(run&&me.vel>2?-dt*.12:dt*.05),0,1);WD.mood=clamp(WD.mood-dt*.004,0,1);
