@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>무 젖짜기 시뮬레이션</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Gothic:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Pen+Script&family=Nanum+Gothic:wght@700;800&display=swap" rel="stylesheet">
 <style>
 /* Layout: first-person 3D barn; milk HUD top-left, cow mood top-right, two big hand zones (left/right halves) for squeezing, one context action button bottom-center. */
 :root{--ink:#1c140c;--paper:#fff8ec;--acc:#3c7a2c;--acc2:#ffd24a;--display:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--body:"Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:light}
@@ -48,6 +48,8 @@ body.taught .zl{opacity:.55}
 #toast.on{animation:dt 2.6s ease-out forwards}@keyframes dt{0%{opacity:0;transform:translate(-50%,-8px)}12%,75%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 #slap{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;background:radial-gradient(ellipse at 70% 40%,rgba(90,50,20,.0),rgba(60,30,10,.85));}
 #slap.on{animation:sl .7s ease-out}@keyframes sl{0%{opacity:1}100%{opacity:0}}
+.memo{position:relative;width:min(360px,100%);background:#efe6cc repeating-linear-gradient(#efe6cc 0 29px,#c9bfa3 29px 30px);padding:22px 22px 18px;box-shadow:0 10px 30px rgba(0,0,0,.6);transform:rotate(-1.4deg);font-family:'Nanum Pen Script','Nanum Gothic',cursive;color:#2a2622;animation:memoIn .5s ease-out}.memo:before{content:'';position:absolute;right:18px;top:30px;width:70px;height:70px;border-radius:50%;border:6px solid rgba(120,80,40,.18)}#memoN{font-family:var(--body);font-size:11px;font-weight:800;color:#7a6a50;letter-spacing:.05em}#memoT{font-family:var(--body);font-weight:800;font-size:15px;margin:4px 0 10px}#memoB{white-space:pre-line;font-size:25px;line-height:30px}#mClose{margin-top:14px;font-family:var(--body);font-weight:800;padding:8px 14px;border:2px solid #2a2622;background:transparent;border-radius:8px}@keyframes memoIn{from{opacity:0;transform:rotate(-6deg) translateY(30px)}}
+#ovMemo{background:rgba(0,0,0,.72)}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(20,12,4,.55);z-index:10}
 .pnl{background:var(--paper);border:4px solid #000;box-shadow:8px 8px 0 #000;padding:20px;width:min(420px,100%);box-sizing:border-box;text-align:center;display:grid;gap:11px;max-height:92vh;overflow:auto}
 .logo{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(40px,11vw,58px);line-height:1;color:#3c7a2c;text-shadow:3px 3px 0 var(--acc2),5px 5px 0 #000}
@@ -98,6 +100,7 @@ button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 <div><i>😣</i><span><b>제5조 세게 금지</b><br>너무 빠르고 세게 짜면 무가 출렁여 양동이를 쳐요. 무청 따귀 주의.</span></div>
 <div><i>💧</i><span><b>제6조 다 짠 뿌리</b><br>쭈글해지면 다른 뿌리로. 마지막엔 소독약에 퐁당.</span></div>
 </div><div class="menu"><button class="pri" id="rOk" type="button">숙지했습니다</button></div></div></div>
+<div id="ovMemo" class="ov" hidden><div class="memo"><div id="memoN"></div><div id="memoT"></div><div id="memoB"></div><button id="mClose" type="button">접어 두기</button></div></div>
 <div id="ovDiary" class="ov" hidden><div class="pnl"><div id="diaryBox"></div><div class="menu"><button id="dClose" type="button">닫기</button></div></div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -276,7 +279,7 @@ function msg(t){const e=$('msg');e.textContent=t;e.classList.remove('on');void e
 let sayH=0;function say(t,ms=2200){const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(sayH);sayH=setTimeout(()=>e.classList.remove('on'),ms);}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}
 /* 목장 일기 */
-const DEV={first:'🥛 첫 우유',l1:'🍼 1리터 달성',l5:'🪣 5리터 달성',l10:'🏆 10리터 달성',warm:'🤲 손 비벼 녹이기',cold:'🥶 찬 손에 무순이 움찔',letdown:'💧 젖 내림 성공',bunt:'👊 밑동 툭툭',calf:'📣 반장 호통에 젖이 핑',pet:'🤚 무순이 쓰다듬기',moo:'🔊 무 우는 소리 듣기',slap:'💥 무청 따귀',swat:'🖐 손으로 파리 잡기',fly:'🪰 꼬리로 파리 쫓기',tired:'💪 팔 저림',rough:'😠 너무 세게 짬',save:'🪣 양동이 사수',kick:'💥 무가 양동이를 침',hair:'🌱 무청 풍덩',strain:'🧺 거름천에 거르기',pour:'🥛 우유통에 붓기',poop:'🪨 흙덩이 우수수',pee:'💦 무즙 튐',walk:'🔄 무순이 회전',w_badge:'🪪 사원증 받기',w_suit:'👕 위생복 착용',w_in:'🕘 출근 카드',w_air:'💨 에어샤워 통과',w_hall:'😳 공장 입장… 무?',w_boss:'👷 박반장 첫인사',w_fill:'🥛 우유통 채우기',w_deliver:'🛢️ 집유 탱크 납품',w_drink:'🥛 무우유 시음',w_talk:'💬 동료와 수다',rude:'😤 인사 없이 짜다 혼남',t_spray:'🚿 아무 데나 물 뿌리기',t_sq:'✊ 손에 든 무 짜기',t_grab:'🥔 무 하나 집기',t_dry:'🥔 무 한 개 다 짜기',t_milkface:'🥛 사람한테 무우유 발사',t_milkmu:'🥛 무순이한테 무우유 발사',t_waterMu:'🚿 무순이 물 샤워',sq_farmmu:'✊ 흙 무 짜기',wa_farmmu:'🚿 흙 무 씻기',sq_pail:'✊ 양동이 찌그러뜨리기',wa_pail:'🚿 양동이 씻기',wa_musun:'🚿 무순이 목욕',wa_mirror:'🚿 거울 닦기',sq_sponge:'✊ 스펀지 짜기',wa_sponge:'🚿 스펀지 헹구기',sq_bottle:'✊ 우유병 뚜껑 날리기',wa_bottle:'🚿 병 헹구기',sq_leaf:'✊ 무청 즙',wa_leaf:'🚿 무청 씻기',sq_baby:'✊ 샘플 #7 …',wa_baby:'🚿 샘플 #7 씻기',sq_duck:'✊ 오리 삑',wa_duck:'🚿 오리 목욕',wa_car:'🚿 경비 아저씨 세차',sq_boss:'✊ 반장 어깨 주무르기',wa_boss:'🚿 반장한테 물 뿌리기',sq_guard:'✊ 경비 아저씨 안마',wa_guard:'🚿 경비 아저씨 물벼락',sq_coworker:'✊ 동료 안마',wa_coworker:'🚿 동료 물장난',w_wash:'🧼 손 씻기 30초',w_boot:'🥾 장화 소독',w_lunch:'🍱 무 천지 점심',w_coffee:'☕ 믹스커피',w_vend:'🥤 무럭 자판기',w_tv:'📺 신입 교육 영상',w_board:'📌 게시판 구경',w_lab:'🚪 원료연구실 엿보기',w_petrad:'🤚 무순이 쓰다듬기',w_slip:'💦 무즙에 미끄덩',w_crouch:'🧎 3번 뿌리 앞에 앉기',w_first:'🥛 무에서 첫 우유',w_rough:'😣 너무 세게 짬',w_slap:'💥 무청 따귀',w_out:'🕔 첫 퇴근',calm:'😍 무순이 기분 최고',dip:'🧴 젖꼭지 소독 마무리'};
+const DEV={first:'🥛 첫 우유',l1:'🍼 1리터 달성',l5:'🪣 5리터 달성',l10:'🏆 10리터 달성',warm:'🤲 손 비벼 녹이기',cold:'🥶 찬 손에 무순이 움찔',letdown:'💧 젖 내림 성공',bunt:'👊 밑동 툭툭',calf:'📣 반장 호통에 젖이 핑',pet:'🤚 무순이 쓰다듬기',moo:'🔊 무 우는 소리 듣기',slap:'💥 무청 따귀',swat:'🖐 손으로 파리 잡기',fly:'🪰 꼬리로 파리 쫓기',tired:'💪 팔 저림',rough:'😠 너무 세게 짬',save:'🪣 양동이 사수',kick:'💥 무가 양동이를 침',hair:'🌱 무청 풍덩',strain:'🧺 거름천에 거르기',pour:'🥛 우유통에 붓기',poop:'🪨 흙덩이 우수수',pee:'💦 무즙 튐',walk:'🔄 무순이 회전',w_badge:'🪪 사원증 받기',w_suit:'👕 위생복 착용',w_in:'🕘 출근 카드',w_air:'💨 에어샤워 통과',w_hall:'😳 공장 입장… 무?',w_boss:'👷 박반장 첫인사',w_fill:'🥛 우유통 채우기',w_deliver:'🛢️ 집유 탱크 납품',w_drink:'🥛 무우유 시음',w_talk:'💬 동료와 수다',rude:'😤 인사 없이 짜다 혼남',t_spray:'🚿 아무 데나 물 뿌리기',t_sq:'✊ 손에 든 무 짜기',t_grab:'🥔 무 하나 집기',t_dry:'🥔 무 한 개 다 짜기',t_milkface:'🥛 사람한테 무우유 발사',t_milkmu:'🥛 무순이한테 무우유 발사',t_waterMu:'🚿 무순이 물 샤워',sq_farmmu:'✊ 흙 무 짜기',wa_farmmu:'🚿 흙 무 씻기',sq_pail:'✊ 양동이 찌그러뜨리기',wa_pail:'🚿 양동이 씻기',wa_musun:'🚿 무순이 목욕',wa_mirror:'🚿 거울 닦기',sq_sponge:'✊ 스펀지 짜기',wa_sponge:'🚿 스펀지 헹구기',sq_bottle:'✊ 우유병 뚜껑 날리기',wa_bottle:'🚿 병 헹구기',sq_leaf:'✊ 무청 즙',wa_leaf:'🚿 무청 씻기',sq_baby:'✊ 샘플 #7 …',wa_baby:'🚿 샘플 #7 씻기',sq_duck:'✊ 오리 삑',wa_duck:'🚿 오리 목욕',wa_car:'🚿 경비 아저씨 세차',sq_boss:'✊ 반장 어깨 주무르기',wa_boss:'🚿 반장한테 물 뿌리기',sq_guard:'✊ 경비 아저씨 안마',wa_guard:'🚿 경비 아저씨 물벼락',sq_coworker:'✊ 동료 안마',wa_coworker:'🚿 동료 물장난',w_wash:'🧼 손 씻기 30초',w_boot:'🥾 장화 소독',w_lunch:'🍱 무 천지 점심',w_coffee:'☕ 믹스커피',w_vend:'🥤 무럭 자판기',w_tv:'📺 신입 교육 영상',w_board:'📌 게시판 구경',w_lab:'🚪 원료연구실 엿보기',w_ghost:'🕯 하얀 작업복을 봤다',w_petrad:'🤚 무순이 쓰다듬기',w_slip:'💦 무즙에 미끄덩',w_crouch:'🧎 3번 뿌리 앞에 앉기',w_first:'🥛 무에서 첫 우유',w_rough:'😣 너무 세게 짬',w_slap:'💥 무청 따귀',w_out:'🕔 첫 퇴근',calm:'😍 무순이 기분 최고',dip:'🧴 젖꼭지 소독 마무리'};
 let DIARY={};try{DIARY=JSON.parse(localStorage.getItem('mu_diary')||'{}');}catch(e){}
 function note(k){if(k==='first'&&mode==='play'&&!G.today.has('pet')){setTimeout(()=>{say('📣 (반장) 신입! 인사도 안 하고 짜요? 무순이 섭섭해해요',2800);if(window.__g)0;},900);cow.mood=Math.max(0,cow.mood-20);setTimeout(()=>note('rude'),0);}G.today.add(k);const first=!DIARY[k];DIARY[k]=(DIARY[k]||0)+1;try{localStorage.setItem('mu_diary',JSON.stringify(DIARY));}catch(e){}if(first&&(mode==='play'||mode==='world'))toast('📔 '+DEV[k]);}
 function diaryHTML(){const n=Object.keys(DEV).filter(k=>DIARY[k]).length;return `<h2>📔 근무 일지</h2><p>지금까지 짠 우유 <b>${AV.life.toFixed(1)}L</b> · 겪은 일 ${n}/${Object.keys(DEV).length}</p><div class="dgrid">${Object.entries(DEV).map(([k,v])=>`<div class="${DIARY[k]?'':'no'}">${DIARY[k]?v:'???'}</div>`).join('')}</div>`;}
@@ -499,7 +502,7 @@ $('act2').onclick=()=>{ac();const f=$('act2')._fn;if(f)f();};$('exitBtn').onclic
 $('wz').addEventListener('pointerdown',wDown);$('wz').addEventListener('pointermove',wMove);['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('wz').addEventListener(t,wUp));
 {const rb=$('runBtn');rb.addEventListener('pointerdown',e=>{e.preventDefault();WIN.run=true;});['pointerup','pointercancel','pointerleave'].forEach(t=>rb.addEventListener(t,()=>{WIN.run=false;}));}
 $('dNext').onclick=start;$('dTi').onclick=toTitle;
-$('diaryBtn').onclick=()=>{$('diaryBox').innerHTML=diaryHTML();$('ovDiary').hidden=false;};$('dClose').onclick=()=>{$('ovDiary').hidden=true;};
+$('diaryBtn').onclick=()=>{$('diaryBox').innerHTML=diaryHTML()+(typeof loreDiary==='function'?loreDiary():'');$('diaryBox').querySelectorAll('[data-lore]').forEach(d=>d.onclick=()=>{const k=d.dataset.lore;$('ovDiary').hidden=true;$('memoT').textContent=LORE[k].t;$('memoB').textContent=LORE[k].b;$('memoN').textContent='다시 읽기';$('ovMemo').hidden=false;$('mClose').onclick=()=>{$('ovMemo').hidden=true;$('ovDiary').hidden=false;};});$('ovDiary').hidden=false;};$('dClose').onclick=()=>{$('ovDiary').hidden=true;};
 addEventListener('visibilitychange',()=>{if(document.hidden)pause();});setInterval(save,5000);
 /* ===================== 무럭우유 제1공장: third person ===================== */
 const WD={ready:false,cache:{},sc:null,people:{},workers:[],cows:[],cans:[],col:[],seg:[],t:0,camYaw:0,camPitch:.3,camDist:3.6,stam:1,mood:.7,deliv:0,drank:0,carry:null,busy:false,badge:false,suit:false,blown:false,inHall:false,clk:530};
@@ -694,7 +697,7 @@ async function buildWorld(pr){const sc=new THREE.Scene();WD.sc=sc;
   const bj=await loadPerson('Gardener_Male_01','m106','m');const ra=WD.myRoot.a;bj.pos.set(RX+Math.cos(ra+.5)*2.3,0,RZ+Math.sin(ra+.5)*2.3);bj.yaw=Math.atan2(RX-bj.pos.x,RZ-bj.pos.z);sc.add(bj.root);play(bj,'idle');WD.people.boss=bj;bj.home=bj.pos.clone();await applyOutfit(bj,'suit');gearUp(bj);circ(bj.pos.x,bj.pos.z,.35);
   bj.lines=['위에서 아래로, 꾹— 쭉. 소랑 똑같아요','무청 조심해요. 따귀 맞으면 붓기 오래가요','다 짠 통은 집유 탱크로~','우리 무순이가 오늘 컨디션 좋네'];bj.next=6;
   pr&&pr();
-  buildTouchables();WD.ready=true;addWorkers();}
+  buildTouchables();loreBuild();WD.ready=true;addWorkers();}
 // line workers load in the background so the start isn't slower
 async function addWorkers(){const L=[['Male_Adult_13','m010','m',0],['Female_Adult_14','f017','f',1],['Male_Adult_03','m004','m',3],['Female_Adult_01','f001','f',4],['Male_Adult_14','m012','m',5],['Male_Adult_06','m011','m',6]];
   const lines=[['이 라인 15년 했어요','오늘 무순이 기분 좋네~'],['신입이에요? 금방 손에 익어요','장갑은 두 겹 끼는 게 좋아요'],['나 입사할 때도 이 무였어','(무 젖 짜는 중)'],['가끔 무즙이 섞여 나오면 그날은 공쳐요','점심 무생채래요'],['손목 아프면 반장님한테 말해요','이거 우유 맞아요 ㅎㅎ'],['어제 무청한테 따귀 맞음','(묵묵히 짜는 중)']];
@@ -734,15 +737,17 @@ function nearest(){const me=WD.me.pos;let best=null,bd=1e9;const cand=[];
   cand.forEach(c=>{const d=Math.hypot(c.p.x-me.x,c.p.z-me.z);if(d<c.r&&d<bd){bd=d;best=c;}});return best;}
 function wActs(){if(WD.focus){['act','act2'].forEach(id=>{$(id).style.display='none';});return;}const n=WD.busy||WD.milking?null:nearest(),A=[];const car=WD.carry;
   if(!car&&!WD.busy&&!WD.milking&&Math.hypot(WD.me.pos.x-RX,WD.me.pos.z-RZ)<3.3)A.push(['🥛 무순이 젖 짜기 (손으로)',()=>goMilk(WD.myRoot)]);
+  {const mr=WD.myRoot,mp=V(RX+Math.cos(mr.a)*1.5,0,RZ+Math.sin(mr.a)*1.5);if(!car&&!WD.busy&&loreN()>=2&&Math.hypot(WD.me.pos.x-mp.x,WD.me.pos.z-mp.z)<1.4)A.push([LSEEN.root?'🔍 3번 밑동 다시 보기':'🔍 3번 뿌리 밑동 살펴보기',()=>{face(V(RX,0,RZ));busyAnim('cin',1.2,()=>{},{ts:1.6});setTimeout(()=>showLore('root'),900);}]);}
+  if(!car&&!WD.busy&&Math.hypot(WD.me.pos.x-WD.loreLock.x,WD.me.pos.z-WD.loreLock.z)<.9){const ready=loreN()>=LORE_K.length-1&&!LSEEN.last;A.unshift([ready?'🗄 락커가 살짝 열려 있다':LSEEN.locker?'🗄 테이프 붙은 락커 (다시 읽기)':'🗄 테이프 붙은 락커 열기',()=>{face(V(WD.loreLock.x,0,1.6));busyAnim('look',1.2);noise(.25,600,'lowpass',.3);tone(220,180,.2,.08,'square');setTimeout(()=>showLore(ready||LSEEN.last?'last':'locker'),700);}]);}
   if(n){if(n.k==='guard'){if(!WD.badge)A.push(['🪪 사원증 받기',getBadge]);else{A.push(['💬 경비 아저씨',()=>talk(n.o)]);if(!car)A.push(['✊🚿 장난치기',()=>{const P=n.o;let t=TCH.find(x=>x.P===P);if(!t){t=touchable(WD.pplTouch(P));t.P=P;}startFocus(t,'sq');}]);}}
     if(n.k==='suit'){if(!WD.suit)A.push(['👕 위생복 갈아입기',suitUp]);else A.push(['👕 위생복 착용 완료',null]);}
     if(n.k==='booth'){if(WD.suit)A.push(['🚪 에어샤워 들어가기',()=>{WD.boothIn[0]=WD.boothIn[2]=99;WD.bdIn.visible=false;airShower();}]);else A.push(['👕 위생복부터 입어야 해요',null]);}
-    if(n.k==='clock'){if(!WD.inCard)A.push(['🕘 출근 카드 찍기',()=>punch(true)]);else if(!WD.outCard)A.push(['🕔 퇴근 카드 찍기',()=>punch(false)]);}
+    if(n.k==='clock'){if(!WD.inCard)A.push(['🕘 출근 카드 찍기',()=>punch(true)]);else if(!WD.outCard)A.push(['🕔 퇴근 카드 찍기',()=>punch(false)]);if(WD.inCard)A.push(['🗂 카드꽂이 뒤져보기',()=>{busyAnim('look',1.2);noise(.2,2500,'highpass',.1);setTimeout(()=>showLore('clock'),700);}]);}
 
     if(n.k==='can'&&!car)A.push([n.o.full?'💪 우유통 들기':'🫙 빈 통',n.o.full?()=>pickCan(n.o):null]);
     if(n.k==='tank'){if(car)A.push(['🥛 집유 탱크에 붓기',()=>deliver()]);else A.push(['🥛 집유 탱크',null]);}
     if(n.k==='qc'&&!car)A.push(['🥛 무우유 시음',()=>drinkMilk()]);
-    if(n.k==='sink'&&!car){A.push(['🧼 손 씻기 (30초)',washHands]);const sp=TCH.find(t=>t.id==='sponge');if(sp)A.push(['✊ 스펀지 짜기',()=>startFocus(sp,'sq')]);}if(n.k==='lunch'&&!car)A.push(['🍱 점심 먹기',eatLunch]);if(n.k==='coffee'&&!car)A.push(['☕ 믹스커피 타기',coffee]);if(n.k==='vend'&&!car)A.push(['🥤 자판기',vend]);
+    if(n.k==='sink'&&!car){A.push(['🧼 손 씻기 (30초)',washHands]);const sp=TCH.find(t=>t.id==='sponge');if(sp)A.push(['✊ 스펀지 짜기',()=>startFocus(sp,'sq')]);}if(n.k==='lunch'&&!car)A.push(['🍱 점심 먹기',eatLunch]);if(n.k==='coffee'&&!car)A.push(['☕ 믹스커피 타기',coffee]);if(n.k==='vend'&&!car){A.push(['🥤 자판기',vend]);if(WD.drank>=1||LSEEN.vend)A.push(['🫳 자판기 밑 더듬기',()=>{busyAnim('cin',1.3,()=>{},{ts:1.6});setTimeout(()=>showLore('vend'),1000);}]);}if(0)A.push([0,0]);
     if(n.k==='tv')A.push(['📺 신입 교육 영상 보기',watchTV]);if(n.k==='board')A.push(['📌 게시판 보기',()=>{bubble(WD.me,pick(['이달의 착유왕… 312리터?','무순이 생일… 물 2톤?','"요즘 피부가 하얘졌어요" 상담…?']),2600);note('w_board');}]);
     if(n.k==='lab')A.push(['🚪 원료연구실 (출입금지)',peekLab]);if(n.k==='pet'&&!car)A.push(['🤚 무순이 쓰다듬기',petRadish]);
     if(n.k==='touch'&&!car&&n.o.id==='farmmu'&&!WD.handMu)A.push(['🥔 무 하나 집기',grabMu]);
@@ -800,7 +805,7 @@ function focusUpdate(dt){const F=WD.focus;if(!F)return;const t=F.t,me=WD.me;cons
   if(F.verb==='sq'&&t.sq){if(F.held){F.sq=Math.min(1,F.sq+dt*1.6);F.hitP=F.hit?F.hit.point:c;if(F.sq>.2&&Math.random()<dt*8)noise(.05,300+F.sq*500,'lowpass',.06,0,2);}else if(!F.held)F.sq=Math.max(0,F.sq-dt*5);const s=F.sq;if(t.obj&&t.base){const b=t.base;t.obj.scale.set(b.x*(1+.22*s),b.y*(1-.32*s),b.z*(1+.22*s));}$('fHint').textContent=F.held?(s>.85?'꽉!! 이제 떼기':`꾹… ${Math.round(s*100)}%`):'꾹 누르고 있다가 떼기';}
   if(F.verb==='wa'&&t.wa&&F.held&&F.ptr){const h=focusHit(F.ptr.x,F.ptr.y);if(h){F.spray=.08;const ws=V();cam.getWorldPosition(ws);ws.add(V(0,-.25,0));for(let i=0;i<2;i++){let dd=DROP.find(d=>!d.m.visible);if(!dd){dd={m:new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshStandardMaterial({roughness:.2})),v:V()};WD.sc.add(dd.m);DROP.push(dd);}dd.m.material.color.set(0xbfe6ff);dd.m.visible=true;dd.m.position.copy(ws);dd.v.copy(h.point).sub(ws).multiplyScalar(4).add(V(rnd(-.2,.2),rnd(-.1,.2),rnd(-.2,.2)));}
       const D=t.dirt&&t.dirt();if(D&&!D.done&&h.uv&&(D.ms.includes(h.object)||D.ms.includes(h.object.parent)||D.ms.some(m=>m.parent===h.object))){const g=D.c.getContext('2d');g.globalCompositeOperation='destination-out';const x=h.uv.x*256,y=(1-h.uv.y)*256,r=(t.brush||18)*2.2;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.95)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.globalCompositeOperation='source-over';D.tx.needsUpdate=true;
-        F.acc=(F.acc||0)+dt;if(F.acc>.35){F.acc=0;D.left=alphaSum(D.c)/D.base;$('fHint').textContent=`씻는 중… ${Math.round((1-D.left)*100)}%`;if(D.left<.07){D.done=true;D.ms.forEach(m=>m.visible=false);tone(1320,1760,.25,.12,'triangle');sparkle(h.point);t.waN++;note('wa_'+t.id);const r=t.wa(true)||{};if(r.say)bubble(r.who||WD.me,r.say,2400);MP.myBub={t:r.say||'✨',ts:Date.now()};D.again=WD.t+150;}}}
+        F.acc=(F.acc||0)+dt;if(F.acc>.35){F.acc=0;D.left=alphaSum(D.c)/D.base;$('fHint').textContent=`씻는 중… ${Math.round((1-D.left)*100)}%`;if(D.left<.07){D.done=true;D.ms.forEach(m=>m.visible=false);tone(1320,1760,.25,.12,'triangle');sparkle(h.point);t.waN++;note('wa_'+t.id);const r=t.wa(true)||{};loreWash(t);if(r.say)bubble(r.who||WD.me,r.say,2400);MP.myBub={t:r.say||'✨',ts:Date.now()};D.again=WD.t+150;}}}
       else if(!D){F.acc=(F.acc||0)+dt;if(F.acc>.9){F.acc=0;t.waN++;const r=t.wa(false)||{};if(r.say)bubble(r.who||WD.me,r.say,2000);note('wa_'+t.id);}}}}}
 function sparkle(p){for(let i=0;i<14;i++){let d=DROP.find(d=>!d.m.visible);if(!d){d={m:new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshStandardMaterial({roughness:.2})),v:V()};WD.sc.add(d.m);DROP.push(d);}d.m.material.color.set(0xfff6a8);d.m.visible=true;d.m.position.copy(p);d.v.set(rnd(-1,1),rnd(.5,1.6),rnd(-1,1));}}
 function dropsUpdate(dt){DROP.forEach(d=>{if(!d.m.visible)return;d.v.y-=9.8*dt;d.m.position.addScaledVector(d.v,dt);if(d.m.position.y<.01)d.m.visible=false;});
@@ -866,7 +871,7 @@ function grabMu(){if(WD.handMu)return;const me=WD.me;face(V(-8.6,0,-9.6));busyAn
 function dropMu(){const H=WD.handMu;if(!H)return;H.m.parent.remove(H.m);WD.handMu=null;toolUp('sq');noise(.12,300,'lowpass',.25);bubble(WD.me,H.milk<=0?'다 짠 무는 버리고…':'무를 내려놨다',1200);}
 // cleaning where the water lands, shared by the close-up and the always-on spray
 function washAt(t,D,h,k=1){const g=D.c.getContext('2d');g.globalCompositeOperation='destination-out';const x=h.uv.x*256,y=(1-h.uv.y)*256,r=(t.brush||18)*2.2*k;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.globalCompositeOperation='source-over';D.tx.needsUpdate=true;
-  D.acc=(D.acc||0)+1;if(D.acc>8){D.acc=0;D.left=alphaSum(D.c)/D.base;if(D.left<.07){D.done=true;D.ms.forEach(m=>m.visible=false);tone(1320,1760,.25,.12,'triangle');sparkle(h.point);t.waN++;note('wa_'+t.id);const r=t.wa(true)||{};if(r.say)bubble(r.who||WD.me,r.say,2400);MP.myBub={t:r.say||'✨',ts:Date.now()};D.again=WD.t+150;}}return D.left;}
+  D.acc=(D.acc||0)+1;if(D.acc>8){D.acc=0;D.left=alphaSum(D.c)/D.base;if(D.left<.07){D.done=true;D.ms.forEach(m=>m.visible=false);tone(1320,1760,.25,.12,'triangle');sparkle(h.point);t.waN++;note('wa_'+t.id);const r=t.wa(true)||{};loreWash(t);if(r.say)bubble(r.who||WD.me,r.say,2400);MP.myBub={t:r.say||'✨',ts:Date.now()};D.again=WD.t+150;}}return D.left;}
 function sprayDrops(from,to,col,n,spd=8){const d0=to.clone().sub(from);const L=d0.length();d0.normalize();for(let i=0;i<n;i++){let d=DROP.find(d=>!d.m.visible);if(!d){d={m:new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshStandardMaterial({roughness:.2})),v:V()};WD.sc.add(d.m);DROP.push(d);}
   d.m.material.color.set(col);d.m.visible=true;d.m.position.copy(from).addScaledVector(d0,rnd(0,.05));const tt=L/spd;d.v.copy(d0).multiplyScalar(spd).add(V(rnd(-.15,.15),4.9*tt+rnd(-.1,.1),rnd(-.15,.15)));}}
 function wetSpot(p,col){if(TOOL.pud.length>40){const o=TOOL.pud.shift();WD.sc.remove(o);}const m=new THREE.Mesh(new THREE.CircleGeometry(rnd(.12,.25),14),new THREE.MeshStandardMaterial({color:col,roughness:.05,transparent:true,opacity:.6,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,.015+Math.random()*.003,p.z);WD.sc.add(m);TOOL.pud.push(m);}
@@ -923,7 +928,7 @@ function vend(){face(V(WD.vend.x,0,1.5));busyAnim('cin',1.4,()=>{},{ts:2});tone(
 const TVF=[['무럭우유','신입 사원 교육 영상'],['1987년','창업주 박무럭, 밭에서 무를 짜다'],['"나오길래 짰습니다"','— 창업주 인터뷰'],['우리의 약속','소는 한 마리도 쓰지 않습니다'],['무순이','올해로 37세'],['질문은','받지 않습니다']];
 function drawTV(i){const c=WD.tvc,g=c.getContext('2d');g.fillStyle=i%2?'#0d1b2a':'#1b2a1b';g.fillRect(0,0,c.width,c.height);g.fillStyle='#fff';g.textAlign='center';const [a,b]=TVF[i%TVF.length];g.font='bold 34px "Black Han Sans",sans-serif';g.fillText(a,160,78);g.font='bold 20px sans-serif';g.fillText(b,160,120);g.fillStyle='rgba(255,255,255,.08)';for(let y=0;y<c.height;y+=4)g.fillRect(0,y,c.width,1);WD.tvt.needsUpdate=true;}
 function watchTV(){face(V(11.8,0,-1.2));WD.busy=true;play(WD.me,'idle');let i=0;const step=()=>{drawTV(i);msg('📺 '+TVF[i].join(' — '));tone(440,440,.05,.04,'sine');i++;if(i<TVF.length)setTimeout(step,1800);else{WD.busy=false;bubble(WD.me,'…질문은 안 받는구나',2000);note('w_tv');}};step();}
-function peekLab(){face(V(-10.3,0,-15.5));busyAnim('look',2.2);setTimeout(()=>{bubble(WD.me,'잠겨 있다… 안에 저건… 아기 무?',2600);noise(.6,120,'lowpass',.2);note('w_lab');},800);setTimeout(()=>{const b=WD.people.boss;bubble(b,'거긴 신입은 안 돼요~ (웃음)',2600);},3600);}
+function peekLab(){if(loreN()>=4&&!LSEEN.lab){setTimeout(()=>{noise(.5,300,'lowpass',.3);showLore('lab');},1600);}face(V(-10.3,0,-15.5));busyAnim('look',2.2);setTimeout(()=>{bubble(WD.me,'잠겨 있다… 안에 저건… 아기 무?',2600);noise(.6,120,'lowpass',.2);note('w_lab');},800);setTimeout(()=>{const b=WD.people.boss;bubble(b,'거긴 신입은 안 돼요~ (웃음)',2600);},3600);}
 function petRadish(){face(V(RX,0,RZ));busyAnim('look',1.8);setTimeout(()=>{bubble(WD.radA,'(우우웅…)',1800);noise(.8,90,'lowpass',.35);WD.leafPulse=1.5;WD.mood=Math.min(1,WD.mood+.15);note('w_petrad');},500);}
 /* ---- milking, right there under the radish ---- */
 function startMilk(){if(!WD.suit||!WD.blown){bubble(WD.me,'위생복 입고 에어샤워부터…',1800);return;}const r=WD.myRoot;const me=WD.me;me.pos.set(RX+Math.cos(r.a)*1.32,0,RZ+Math.sin(r.a)*1.32);me.yaw=Math.atan2(RX-me.pos.x,RZ-me.pos.z);me.vel=0;
@@ -939,6 +944,51 @@ function squeezeOnce(){const M=WD.milking;if(!M)return;const now=performance.now
 const SQ=[];function squirt(r,aim){for(let i=0;i<8;i++){let d=SQ.find(d=>!d.m.visible);if(!d){d={m:new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),std({color:0xffffff,roughness:.25})),v:V()};WD.sc.add(d.m);SQ.push(d);}
   d.m.visible=true;d.m.position.copy(r.tip).add(V(rnd(-.01,.01),-i*.012,rnd(-.01,.01)));const out=V(Math.cos(r.a),0,Math.sin(r.a));d.v.set(aim?rnd(-.05,.05):out.x*rnd(.4,.8),-rnd(1.2,1.8),aim?rnd(-.05,.05):out.z*rnd(.4,.8));}}
 function radShiver(k){WD.shiver=Math.max(WD.shiver||0,k);noise(.4,140,'lowpass',.25*k);}
+/* ===================== 전임자의 흔적: notes left by the last person on root #3 ===================== */
+const LORE={locker:{t:'🗄 테이프 붙은 락커 안 쪽지',b:'첫 출근.\n무에서 우유가 나온다.\n반장님은 "나오니까 짠다"고 했다.\n\n다들 아무렇지 않다.\n나만 이상한가?\n\n— 3번 담당 정'},
+  mirror:{t:'🪞 거울 김 위의 글씨',b:'김 서린 거울에 누가 손가락으로 써 놨다.\n\n"3번이 부르면 대답하지 마"\n\n…글씨가 거울 안쪽에서 쓴 것처럼\n좌우가 뒤집혀 있다.'},
+  pail:{t:'🪣 3번 양동이 바닥',b:'씻고 나니 바닥에 긁힌 글씨가 있다.\n\n"14일째. 우유 맛이 달라졌다.\n아니, 내 입맛이 달라진 건가."\n\n"손이 자꾸 하얘진다."'},
+  clock:{t:'🗂 카드꽂이 맨 뒤 출근 카드',b:'이름: 정○○ (3번)\n\n출근 03:12\n출근 03:12\n출근 03:12\n출근 03:12 …\n\n퇴근 칸은 전부 비어 있다.\n맨 아래 볼펜 글씨:\n"퇴근이 안 찍힌다. 기계가 나를 모른다."'},
+  vend:{t:'🥤 자판기 밑 쪽지',b:'병뚜껑 몇 개랑 같이 굴러 나왔다.\n\n"시음 너무 많이 하지 마.\n마실수록 무순이 목소리가 들린다.\n\n오늘은 내 이름을 불렀다."'},
+  root:{t:'🔍 3번 뿌리 밑동',b:'밑동 껍질에 손톱으로 긁은 자국.\n\n정\n여기\n있음\n\n…자국이 안쪽에서 바깥으로\n긁은 것처럼 생겼다.'},
+  lab:{t:'🚪 연구실 문틈 쪽지',b:'문틈으로 종이가 밀려 나왔다.\n\n"샘플 #7은 아기 무가 아니다.\n3번은 원래 사람 자리가 아니었다.\n\n신입, 이거 읽으면\n오늘 퇴근 카드 꼭 찍어."'},
+  last:{t:'🗄 다시 열린 락커',b:'아까는 분명 비어 있던 자리에\n새 쪽지가 있다. 아직 축축하다.\n\n"신입에게.\n여기까지 읽었으면 이제 네가 3번이야.\n무순이는 착해. 그냥 외로울 뿐이야.\n\n난 괜찮아. 여기 있어.\n조금 하얗고, 조금 시원해."\n\n— 정 (뿌리 쪽에서)'}};
+const LORE_K=Object.keys(LORE);let LSEEN={};try{LSEEN=JSON.parse(localStorage.getItem('mu_lore')||'{}');}catch(e){}
+const loreN=()=>LORE_K.filter(k=>LSEEN[k]).length;
+function loreHum(){if(!ac())return;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(58,AC.currentTime);o.frequency.linearRampToValueAtTime(46,AC.currentTime+2.4);g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(.22,AC.currentTime+.3);g.gain.linearRampToValueAtTime(0,AC.currentTime+2.6);o.connect(g);g.connect(MG);o.start();o.stop(AC.currentTime+2.7);noise(1.4,700,'bandpass',.05);}
+function showLore(k){const L=LORE[k];if(!L)return;const first=!LSEEN[k];LSEEN[k]=1;try{localStorage.setItem('mu_lore',JSON.stringify(LSEEN));}catch(e){}
+  $('memoT').textContent=L.t;$('memoB').textContent=L.b;$('memoN').textContent=`전임자의 흔적 ${loreN()}/${LORE_K.length}`;$('ovMemo').hidden=false;WD.busy=true;loreHum();WD.flk=.12;
+  $('mClose').onclick=()=>{$('ovMemo').hidden=true;WD.busy=false;play(WD.me,'idle');if(first)loreAfter(k);};}
+function loreAfter(k){const n=loreN(),me=WD.me;
+  const say={locker:'…정? 전에 3번 하던 사람인가',mirror:'…방금 거울 안에서 뭐 지나갔나?',pail:'내 손… 원래 이렇게 하얬나',clock:'03:12… 지금 몇 시지',vend:'(멀리서 우웅… 하는 소리)',root:'(무순이가 아주 조금 움직였다)',lab:'퇴근… 꼭 찍어야지',last:'…….'}[k];
+  setTimeout(()=>bubble(me,say,2600),300);if(n===3)setTimeout(()=>toast('🕯 공장 안에 누가 더 있는 것 같다…'),3200);
+  if(k==='root'||k==='last'){WD.leafPulse=2.5;radShiver(1);}
+  if(n>=LORE_K.length-1&&!LSEEN.last&&k!=='last')setTimeout(()=>{bubble(me,'(탈의실 쪽에서 철컥 소리)',2400);noise(.15,900,'lowpass',.4);},4000);}
+// the taped locker, the time-card rack, the mirror writing, and a pale figure in a hygiene suit
+function loreBuild(){const sc=WD.sc;
+  const tape=ctex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.save();g.translate(w/2,h/2);g.rotate(-.5);g.fillStyle='#e8c33a';g.fillRect(-170,-20,340,40);g.fillStyle='#111';g.font='bold 24px sans-serif';g.textAlign='center';g.fillText('사용 금지',0,9);g.restore();g.save();g.translate(w/2,h/2);g.rotate(.5);g.fillStyle='#e8c33a';g.fillRect(-170,-20,340,40);g.restore();g.fillStyle='#fff';g.fillRect(70,200,116,34);g.fillStyle='#333';g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('3번  정○○',128,224);});
+  const tm=new THREE.Mesh(new THREE.PlaneGeometry(.42,.42),new THREE.MeshStandardMaterial({map:tape,transparent:true,roughness:.7}));tm.position.set(-7.42,1.25,1.33);tm.rotation.y=Math.PI;sc.add(tm);
+  WD.loreLock={x:-7.42,z:.75};
+  // the mirror: once wiped, it fogs back with the words written from the inside
+  WD.loreMirror=()=>{const t=TCH.find(t=>t.id==='mirror');if(!t)return;const D=t.dirt();setTimeout(()=>{reDirt(D);const g=D.c.getContext('2d');g.save();g.globalCompositeOperation='destination-out';g.translate(256,0);g.scale(-1,1);g.font='bold 30px sans-serif';g.textAlign='center';g.lineWidth=7;g.lineCap='round';g.strokeStyle='#000';['3번이 부르면','대답하지 마'].forEach((s,i)=>g.strokeText(s,128,104+i*52));g.restore();D.tx.needsUpdate=true;D.base=alphaSum(D.c);loreHum();setTimeout(()=>showLore('mirror'),1200);},1800);};
+  // the figure
+  const f=new THREE.Group();const wm=new THREE.MeshStandardMaterial({color:0xe9ebe6,roughness:.9});const body=new THREE.Mesh(new THREE.CapsuleGeometry(.24,1.0,4,10),wm);body.position.y=.82;body.scale.set(1,1,.75);f.add(body);
+  const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,14,10),wm);hd.position.y=1.62;f.add(hd);const cap=new THREE.Mesh(new THREE.SphereGeometry(.165,14,8,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}));cap.position.y=1.66;f.add(cap);
+  const mask=new THREE.Mesh(new THREE.SphereGeometry(.152,14,8,-.9,1.8,1.5,.7),new THREE.MeshStandardMaterial({color:0xbfd4e8,roughness:1}));mask.position.y=1.6;mask.rotation.y=Math.PI/2;f.add(mask);
+  const eyes=new THREE.Mesh(new THREE.BoxGeometry(.16,.025,.02),new THREE.MeshBasicMaterial({color:0x050505}));eyes.position.set(0,1.66,.14);f.add(eyes);
+  [-1,1].forEach(s=>{const a=new THREE.Mesh(new THREE.CapsuleGeometry(.06,.62,3,6),wm);a.position.set(s*.29,.95,0);f.add(a);});
+  f.visible=false;sc.add(f);WD.ghost={g:f,t:0,next:rnd(25,45),seen:0};}
+function loreUpdate(dt){const G2=WD.ghost;if(!G2)return;const me=WD.me,p=me.pos;const n=loreN();
+  if(G2.g.visible){G2.t+=dt;const d=Math.hypot(G2.g.position.x-p.x,G2.g.position.z-p.z);G2.g.lookAt(p.x,0,p.z);
+    const ws=G2.g.position.clone().add(V(0,1.2,0)).project(cam);const onScr=ws.z<1&&Math.abs(ws.x)<.9&&Math.abs(ws.y)<.9;if(onScr&&!G2.seen){G2.seen=1;noise(1.2,500,'bandpass',.06);if(!DIARY.w_ghost)setTimeout(()=>bubble(me,'…저 사람 누구지? 아까는 없었는데…',2200),500);}
+    if(onScr&&G2.seen)G2.st=(G2.st||0)+dt;if(d<5||G2.t>11||(G2.st||0)>2.2){G2.st=0;G2.g.visible=false;WD.flk=.05;WD.flickL.intensity=0;noise(.08,3000,'highpass',.08);if(G2.seen)note('w_ghost');G2.next=rnd(35,80)-n*4;}}
+  else if(n>=3&&zoneOf(p)==='hall'&&!WD.busy&&mode==='world'){G2.next-=dt;if(G2.next<=0){
+    // somewhere far ahead of the camera, behind the radish or at the end of the hall
+    const f=V(-Math.sin(WD.camYaw),0,-Math.cos(WD.camYaw));const spots=[[RX+Math.cos(WD.myRoot.a)*2.2,RZ+Math.sin(WD.myRoot.a)*2.2],[-9,-17],[9,-17],[0,-17.2],[-10.3,-14.4],[10,-9]];
+    let best=null,bs=-1;spots.forEach(([x,z])=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d<7)return;{const t=clamp(((RX-p.x)*dx+(RZ-p.z)*dz)/(d*d),0,1);if(Math.hypot(p.x+dx*t-RX,p.z+dz*t-RZ)<2.4&&t<.97)return;}const s=(dx*f.x+dz*f.z)/d;if(s>bs){bs=s;best=[x,z];}});
+    if(best&&bs>.55){G2.g.position.set(best[0],0,best[1]);G2.g.visible=true;G2.t=0;G2.seen=0;}else G2.next=3;}}}
+function loreWash(t){if(t.id==='mirror'&&!LSEEN.mirror)WD.loreMirror();if(t.name==='3번 양동이'&&!LSEEN.pail)setTimeout(()=>showLore('pail'),1400);}
+function loreDiary(){return `<h2 style="margin-top:14px">🕯 전임자의 흔적 ${loreN()}/${LORE_K.length}</h2><div class="dgrid">${LORE_K.map(k=>`<div class="${LSEEN[k]?'':'no'}" ${LSEEN[k]?`data-lore="${k}" style="cursor:pointer"`:''}>${LSEEN[k]?LORE[k].t:'???'}</div>`).join('')}</div>`;}
 /* ---- to the station and back ---- */
 let milkCow=null;
 function goMilk(r){if(!WD.suit||!WD.blown){bubble(WD.me,'위생복 입고 에어샤워부터…',1800);return;}milkCow=r;const me=WD.me;me.pos.set(RX+Math.cos(r.a)*1.32,0,RZ+Math.sin(r.a)*1.32);face(V(RX,0,RZ));busyAnim('cin',1.0,()=>{},{ts:1.8});
@@ -993,7 +1043,7 @@ function worldUpdate(dt){const me=WD.me,now=performance.now();WD.t+=dt;WD.clk+=d
     r.lv=Math.min(.95,r.lv+dt*.004);if(r.lv>=.94)r.lv=.08;r.milk.position.y=.03+r.lv*.22;bubbleUpdate(w,dt);});
   if(WD.leaves)WD.leaves.children.forEach(l=>{l.rotation.z=Math.sin(WD.t*.7+l.userData.ph)*(.05+(WD.leafPulse||0)*.06)+(WD.leafPulse>0?Math.sin(WD.t*12+l.userData.ph)*.03*WD.leafPulse:0);});
   if(WD.beltT)WD.beltT.offset.x-=dt*.5;if(WD.belt)WD.belt.forEach(b=>{b.position.x+=dt*.31;if(b.position.x>4.2)b.position.x-=13.64;});
-  bubbleUpdate(me,dt);story(dt);bubbleUpdate(WD.radA,dt);
+  bubbleUpdate(me,dt);story(dt);loreUpdate(dt);bubbleUpdate(WD.radA,dt);
   if(!WD.busy&&!WD.milking&&me.vel>1.2)for(const pd of WD.puds){if(Math.hypot(me.pos.x-pd.position.x,me.pos.z-pd.position.z)<.4&&!(WD.slipT>0)){WD.slipT=3;G.shake=.4;noise(.15,1200,'bandpass',.3);busyAnim('cin',1.0,()=>{},{ts:2.2});bubble(me,me.vel>2.4?'미끄덩!! (무즙…)':'어이쿠, 미끄러워',1600);note('w_slip');}}WD.slipT=(WD.slipT||0)-dt;
   if(!WD.tray_&&Math.hypot(me.pos.x+4,me.pos.z+.8)<.55){WD.tray_=1;noise(.25,900,'bandpass',.25);msg('🥾 철벅— 장화 소독');note('w_boot');}if(WD.tray_&&Math.hypot(me.pos.x+4,me.pos.z+.8)>1.2)WD.tray_=0;
   {const A=WD.agv;if(A){const near=Math.hypot(me.pos.x-A.g.position.x,me.pos.z-A.g.position.z)<2.0;if(near){A.wait+=dt;if(A.wait>.2&&!A.beeped){A.beeped=1;tone(1200,1200,.1,.08,'square');tone(1200,1200,.1,.08,'square',.18);msg('🚚 삐빅— 무인 운반차 정지');}}else{A.beeped=0;A.wait=0;A.x+=A.dir*dt*.7;if(A.x>7||A.x<-8){A.dir*=-1;A.x=clamp(A.x,-8,7);}}A.g.position.x=A.x;A.g.rotation.y=A.dir>0?0:Math.PI;A.col.x=A.x;A.col.z=-14.2;WD.agvL.material.color.setHex(Math.sin(WD.t*8)>0?0xffd84a:0x553300);}}
@@ -1042,6 +1092,6 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000)*(window.__ts||1);last=
     READY=true;$('loadTxt').textContent='공장 가동 준비 중…';await loadClips();pr();await buildWorld(pr);$('loadBox').hidden=true;$('startBtn').disabled=false;showBest();window.__ok=1;}
   catch(e){$('loadTxt').textContent='불러오지 못했어요: '+e.message;console.error(e);}})();
 requestAnimationFrame(loop);
-window.__g={WD,TCH,startFocus,endFocus,setVerb,MP,story,airShower,getBadge,suitUp,WIN,enterWorld,backToWorld,goMilk,KEY,get dog(){return dog;},landFly,restPos,showDone,THREE,cowG:()=>cowG,G,cow,BK,hands,teats,doAct,kick,poop,tailSwish,spawnFly,get mode(){return mode;},cam,V,get puddleL(){return puddleL;},set puddleL(v){puddleL=v;}};
+window.__g={WD,TCH,showLore,loreN,LSEEN,startFocus,endFocus,setVerb,MP,story,airShower,getBadge,suitUp,WIN,enterWorld,backToWorld,goMilk,KEY,get dog(){return dog;},landFly,restPos,showDone,THREE,cowG:()=>cowG,G,cow,BK,hands,teats,doAct,kick,poop,tailSwish,spawnFly,get mode(){return mode;},cam,V,get puddleL(){return puddleL;},set puddleL(v){puddleL=v;}};
 </script>
 </body></html>
