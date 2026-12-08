@@ -482,7 +482,7 @@ function hudUpdate(){zlUpdate();$('liters').firstChild.textContent=`🥛 오늘 
   const m=cow.mood;const [e,t]=m>85?['😍','완전 행복']:m>60?['😊','기분 좋음']:m>35?['😐','그럭저럭']:m>18?['😤','짜증 남']:['😡','폭발 직전'];if($('moodE').textContent!==e){$('moodE').textContent=e;$('moodT').textContent=t;}
   [['l1',1],['l5',5],['l10',10]].forEach(([k,v])=>{if(G.total>=v&&!G['n'+k]){G['n'+k]=1;note(k);msg(`🥛 ${v}리터!`);}});}
 /* ---------- flow ---------- */
-function setMode(m){mode=m;document.body.dataset.mode=m;}
+function setMode(m){mode=m;document.body.dataset.mode=m;try{clearWin();}catch(e){}}
 function reset(){Object.assign(G,{total:0,squirts:0,rough:0,station:0,shake:0,let:.15,warm:false,rubbing:0,dirt:0,done:false,today:new Set(),t0:performance.now(),begT:rnd(45,70),tutGrab:0,tutBag:0,tutLet:0,tutAim:0,tutFly:0,tBunt:0,firstT:0,letSaid:0});BK.save=0;$('ovDone').hidden=true;G.flies.forEach(f=>S.remove(f.m));G.flies=[];G.poops.forEach(o=>S.remove(o.m));G.poops=[];Object.assign(BK,{L:0,tipping:false,tipT:0,pour:0,pourBack:0});puddleL=0;
   Object.assign(cow,{mood:72,walkT:0,offX:0,targX:0,kicked:false,animEnd:0,poopT:0,stomp:0,twitch:0,peeT:0});Object.assign(cow.next,{tail:5,moo:9,eat:22,walk:50,poop:rnd(60,90),fly:18,flyLand:rnd(16,24),stomp:rnd(38,55),calf:rnd(40,65),pee:rnd(95,140)});teats.forEach(t=>{t.milk=1;t.aimT=0;t.aimS=0;});teatM.color.copy(teatC);releaseHands();hands.forEach(h=>{h.mode='free';h.fat=0;h.p.copy(restPos(h));h.base.copy(h.p);});if(dog){dog.state='away';dog.root.visible=false;}cowPlay('Idle');document.body.classList.remove('taught');['nl1','nl5','nl10'].forEach(k=>G[k]=0);}
 function start(){ac();reset();$('ovTitle').hidden=true;setMode('play');{const b=$('act');b.style.display='';b.style.visibility='visible';b.dataset.l='';}msg('🏭 첫 출근 착유 라인');say('🥶 냉장 작업장은 춥다… 손부터 비벼 녹이자 (아래 버튼)',3400);tone(523,659,.15,.12,'triangle');setTimeout(()=>moo(1.4),900);}
@@ -496,7 +496,7 @@ let helpWasPaused=false;function openHelp(){if(mode==='play'&&!paused){paused=tr
 function closeHelp(){$('ovHelp').hidden=true;try{localStorage.setItem('mu_help','1');}catch(e){}if(helpWasPaused){helpWasPaused=false;paused=false;if(AC)AC.resume();last=performance.now();}}
 $('helpBtn').onclick=openHelp;$('howBtn').onclick=openHelp;$('hClose').onclick=closeHelp;
 $('act2').onclick=()=>{ac();const f=$('act2')._fn;if(f)f();};$('exitBtn').onclick=()=>{if(mode==='play')backToWorld();};
-$('wz').addEventListener('pointerdown',wDown);$('wz').addEventListener('pointermove',wMove);['pointerup','pointercancel'].forEach(t=>$('wz').addEventListener(t,wUp));
+$('wz').addEventListener('pointerdown',wDown);$('wz').addEventListener('pointermove',wMove);['pointerup','pointercancel','lostpointercapture'].forEach(t=>$('wz').addEventListener(t,wUp));
 {const rb=$('runBtn');rb.addEventListener('pointerdown',e=>{e.preventDefault();WIN.run=true;});['pointerup','pointercancel','pointerleave'].forEach(t=>rb.addEventListener(t,()=>{WIN.run=false;}));}
 $('dNext').onclick=start;$('dTi').onclick=toTitle;
 $('diaryBtn').onclick=()=>{$('diaryBox').innerHTML=diaryHTML();$('ovDiary').hidden=false;};$('dClose').onclick=()=>{$('ovDiary').hidden=true;};
@@ -718,6 +718,9 @@ function loopNoise(f,type,v,q=1){if(!ac())return ()=>{};const n=AC.sampleRate*2,
 const WIN={joy:null,look:null,jx:0,jy:0,run:false};
 function wDown(e){if(mode!=='world')return;e.preventDefault();if(WD.focus){fDown(e);return;}ac();const left=e.clientX<innerWidth*.5;const t={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY};if(left&&!WIN.joy){WIN.joy=t;const j=$('joy');j.style.left=t.x0+'px';j.style.top=t.y0+'px';j.classList.add('on');}else if(!WIN.look)WIN.look=t;try{e.target.setPointerCapture(e.pointerId);}catch(x){}}
 function wMove(e){if(WD.focus)fMove(e);for(const k of ['joy','look']){const t=WIN[k];if(t&&t.id===e.pointerId){t.x=e.clientX;t.y=e.clientY;}}}
+function clearWin(){if(typeof WIN==='undefined')return;WIN.joy=WIN.look=null;WIN.run=false;const j=document.getElementById('joy');if(j){j.classList.remove('on');document.getElementById('joyK').style.transform='';}}
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{for(const k of ['joy','look'])if(WIN[k]&&WIN[k].id===e.pointerId){WIN[k]=null;if(k==='joy')$('joy').classList.remove('on');}},true));
+addEventListener('touchend',e=>{if(!e.touches.length&&(WIN.joy||WIN.look))clearWin();},true);addEventListener('blur',clearWin);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearWin();});
 function wUp(e){if(WD.focus)fUp(e);for(const k of ['joy','look'])if(WIN[k]&&WIN[k].id===e.pointerId){WIN[k]=null;if(k==='joy')$('joy').classList.remove('on');}}
 /* ---- interactions ---- */
 function nearest(){const me=WD.me.pos;let best=null,bd=1e9;const cand=[];
@@ -730,7 +733,7 @@ function nearest(){const me=WD.me.pos;let best=null,bd=1e9;const cand=[];
   cand.push({k:'talk',o:WD.people.boss,p:WD.people.boss.pos,r:1.6});WD.workers.forEach(w=>cand.push({k:'talk',o:w,p:w.pos,r:1.5}));
   cand.forEach(c=>{const d=Math.hypot(c.p.x-me.x,c.p.z-me.z);if(d<c.r&&d<bd){bd=d;best=c;}});return best;}
 function wActs(){if(WD.focus){['act','act2'].forEach(id=>{$(id).style.display='none';});return;}const n=WD.busy||WD.milking?null:nearest(),A=[];const car=WD.carry;
-  if(n&&n.k==='root'&&!car)A.push(['🥛 3번 뿌리 젖 짜기',()=>goMilk(WD.myRoot)]);
+  if(!car&&!WD.busy&&!WD.milking&&Math.hypot(WD.me.pos.x-RX,WD.me.pos.z-RZ)<3.3)A.push(['🥛 무순이 젖 짜기 (손으로)',()=>goMilk(WD.myRoot)]);
   if(n){if(n.k==='guard'){if(!WD.badge)A.push(['🪪 사원증 받기',getBadge]);else{A.push(['💬 경비 아저씨',()=>talk(n.o)]);if(!car)A.push(['✊🚿 장난치기',()=>{const P=n.o;let t=TCH.find(x=>x.P===P);if(!t){t=touchable(WD.pplTouch(P));t.P=P;}startFocus(t,'sq');}]);}}
     if(n.k==='suit'){if(!WD.suit)A.push(['👕 위생복 갈아입기',suitUp]);else A.push(['👕 위생복 착용 완료',null]);}
     if(n.k==='booth'){if(WD.suit)A.push(['🚪 에어샤워 들어가기',()=>{WD.boothIn[0]=WD.boothIn[2]=99;WD.bdIn.visible=false;airShower();}]);else A.push(['👕 위생복부터 입어야 해요',null]);}
@@ -953,7 +956,7 @@ function worldUpdate(dt){const me=WD.me,now=performance.now();WD.t+=dt;WD.clk+=d
   if(WIN.look){const t=WIN.look;WD.camYaw-=(t.x-t.lx)*.006;WD.camPitch=clamp(WD.camPitch+(t.y-t.ly)*.004,.08,1.15);t.lx=t.x;t.ly=t.y;}
   let jx=0,jy=0;if(WIN.joy){const t=WIN.joy;jx=clamp((t.x-t.x0)/60,-1,1);jy=clamp((t.y-t.y0)/60,-1,1);$('joyK').style.transform=`translate(${jx*34}px,${jy*34}px)`;}
   if(KEY.a||KEY.arrowleft)jx-=1;if(KEY.d||KEY.arrowright)jx+=1;if(KEY.w||KEY.arrowup)jy-=1;if(KEY.s||KEY.arrowdown)jy+=1;
-  const mag=Math.min(1,Math.hypot(jx,jy));const carrying=!!WD.carry;let want=WIN.run||KEY.shift||mag>.98&&WIN.joy&&Math.hypot(WIN.joy.x-WIN.joy.x0,WIN.joy.y-WIN.joy.y0)>85;const run=want&&!carrying&&WD.stam>.05&&mag>.3;
+  const mag=Math.min(1,Math.hypot(jx,jy));const carrying=!!WD.carry;let want=WIN.run||KEY.shift;const run=want&&!carrying&&WD.stam>.05&&mag>.3;
   if(WD.busy||WD.milking||WD.focus||TOOL.spray||(TOOL.sq&&WD.handMu))jx=jy=0;
   const sp=(mag>.12?(run?4.2:carrying?1.0:1.45)*Math.max(.5,mag):0);me.vel=lerp(me.vel,WD.busy||WD.milking||WD.focus?0:sp,Math.min(1,dt*8));
   if(mag>.12&&!WD.busy){const a=Math.atan2(jx,jy)+WD.camYaw;let d=a-me.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));me.yaw+=d*Math.min(1,dt*10);}
@@ -1012,7 +1015,9 @@ function worldUpdate(dt){const me=WD.me,now=performance.now();WD.t+=dt;WD.clk+=d
   wActs();$('stB').style.width=(WD.stam*100)+'%';$('mdB').style.width=(WD.mood*100)+'%';$('wInfo').textContent=`🕘 ${fmtClk(WD.clk)} · 🥛 납품 ${WD.deliv}통 · 시음 ${WD.drank}잔`;}
 function titleCam(dt){WD.tc=(WD.tc||0)+dt*.04;const r=24;cam.position.set(Math.sin(WD.tc)*r,9,Math.cos(WD.tc)*r-6);cam.lookAt(0,4,-8);if(WD.me)WD.me.mixer.update(dt);Object.values(WD.people).forEach(p=>p.mixer.update(dt));if(WD.leaves)WD.leaves.children.forEach(l=>{l.rotation.z=Math.sin(performance.now()/1400+l.userData.ph)*.05;});}
 function enterWorldX(){}
-[['tSpray','spray'],['tSq','sq']].forEach(([id,k])=>{const b=$(id);b.addEventListener('pointerdown',e=>{toolDown(k,e);b.classList.toggle('on',!!TOOL[k]);});['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,()=>{toolUp(k);b.classList.remove('on');}));});
+[['tSpray','spray'],['tSq','sq']].forEach(([id,k])=>{const b=$(id);let pid=null,lx=0,ly=0;b.addEventListener('pointerdown',e=>{toolDown(k,e);b.classList.toggle('on',!!TOOL[k]);if(TOOL[k]){pid=e.pointerId;lx=e.clientX;ly=e.clientY;try{b.setPointerCapture(e.pointerId);}catch(x){}if(!WD.aimTip){WD.aimTip=1;msg('👆 버튼 누른 채로 손가락을 끌면 방향 조절');}}});
+  b.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!TOOL[k])return;WD.camYaw-=(e.clientX-lx)*.009;WD.camPitch=clamp(WD.camPitch+(e.clientY-ly)*.006,.02,1.15);lx=e.clientX;ly=e.clientY;});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,e=>{if(pid!==null&&e.pointerId!==pid)return;pid=null;toolUp(k);b.classList.remove('on');}));});
 addEventListener('keydown',e=>{if(e.repeat||mode!=='world')return;const k=e.key.toLowerCase();if(k==='q')toolDown('spray',e);if(k==='r')toolDown('sq',e);});addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='q')toolUp('spray');if(k==='r')toolUp('sq');});
 $('fSq').onclick=()=>setVerb('sq');$('fWa').onclick=()=>setVerb('wa');$('fEnd').onclick=endFocus;
 try{MP.nick=localStorage.getItem('mu_nick')||'';}catch(e){}$('nickIn').value=MP.nick;$('nickIn').addEventListener('input',e=>{MP.nick=e.target.value.trim().slice(0,10);try{localStorage.setItem('mu_nick',MP.nick);}catch(_){}});
