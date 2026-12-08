@@ -79,10 +79,18 @@ button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 <div><i>🕹️</i><span><b>이동</b><br>화면 왼쪽을 누르고 드래그 = 걷기. 끝까지 밀면 달리기 (🏃 버튼도 있어요)</span></div>
 <div><i>👀</i><span><b>둘러보기</b><br>화면 오른쪽을 드래그하면 카메라가 돌아가요.</span></div>
 <div><i>🟨</i><span><b>상황 버튼</b><br>가까이 가면 뜨는 노란 버튼: 사원증 받기 · 위생복 · 출근 카드 · 짜기 · 우유통 들기 · 붓기 · 말 걸기</span></div>
-<div><i>✊</i><span><b>짜기</b><br>3번 뿌리 앞에서 앉은 다음 "꾹— 짜기"를 리듬 있게 연타. 너무 빠르면 무순이가 놀라요.</span></div>
+<div><i>✊</i><span><b>짜기 (3번 뿌리)</b><br>앉으면 손 가까이 화면이 바뀌어요. 화면 왼쪽 = 왼손, 오른쪽 = 오른손. 드래그해서 잔뿌리에 대고 잠깐 멈추면 잡히고, 위에서 아래로 쓸어내리면 짜져요. PC는 F / J 누르고 있기.</span></div>
 <div><i>💻</i><span><b>PC</b><br>WASD 이동 · Shift 달리기 · E 상황 버튼 · 마우스 드래그로 카메라</span></div>
 </div><div class="menu"><button class="pri" id="hClose" type="button">알겠어요!</button></div></div></div>
 <div id="ovDone" class="ov" hidden><div class="pnl"><h2 id="doneH">🏭 3번 뿌리 작업 끝</h2><div id="doneBox"></div><div class="menu"><button class="pri" id="dNext" type="button">🥛 다시 짜기</button><button id="dTi" type="button">타이틀로</button></div></div></div>
+<div id="ovRule" class="ov" hidden><div class="pnl"><h2>📋 3번 뿌리 착유 수칙</h2><div class="hl">
+<div><i>🤲</i><span><b>제1조 손 데우기</b><br>찬 장갑으로 만지면 무순이가 움찔해요. 아래 버튼으로 손부터 비벼요.</span></div>
+<div><i>🌱</i><span><b>제2조 인사하기</b><br>짜기 전에 무 밑동을 쓰다듬어 인사해요. 인사 없이 짜면 반장님한테 혼나요.</span></div>
+<div><i>🔄</i><span><b>제3조 젖 내리기</b><br>손을 위로 올려 밑동을 좌우로 문질러요. 게이지가 차면 젖이 핑 돌아요.</span></div>
+<div><i>✊</i><span><b>제4조 짜는 법</b><br>잔뿌리에 손을 대고 잠깐 멈추면 잡혀요. 잡은 채 위에서 아래로 쓸어내리기. 양손 번갈아.</span></div>
+<div><i>😣</i><span><b>제5조 세게 금지</b><br>너무 빠르고 세게 짜면 무가 출렁여 양동이를 쳐요. 무청 따귀 주의.</span></div>
+<div><i>💧</i><span><b>제6조 다 짠 뿌리</b><br>쭈글해지면 다른 뿌리로. 마지막엔 소독약에 퐁당.</span></div>
+</div><div class="menu"><button class="pri" id="rOk" type="button">숙지했습니다</button></div></div></div>
 <div id="ovDiary" class="ov" hidden><div class="pnl"><div id="diaryBox"></div><div class="menu"><button id="dClose" type="button">닫기</button></div></div></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -260,9 +268,9 @@ function msg(t){const e=$('msg');e.textContent=t;e.classList.remove('on');void e
 let sayH=0;function say(t,ms=2200){const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(sayH);sayH=setTimeout(()=>e.classList.remove('on'),ms);}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}
 /* 목장 일기 */
-const DEV={first:'🥛 첫 우유',l1:'🍼 1리터 달성',l5:'🪣 5리터 달성',l10:'🏆 10리터 달성',warm:'🤲 손 비벼 녹이기',cold:'🥶 찬 손에 무순이 움찔',letdown:'💧 젖 내림 성공',bunt:'👊 밑동 툭툭',calf:'📣 반장 호통에 젖이 핑',pet:'🤚 무순이 쓰다듬기',moo:'🔊 무 우는 소리 듣기',slap:'💥 무청 따귀',swat:'🖐 손으로 파리 잡기',fly:'🪰 꼬리로 파리 쫓기',tired:'💪 팔 저림',rough:'😠 너무 세게 짬',save:'🪣 양동이 사수',kick:'💥 무가 양동이를 침',hair:'🌱 무청 풍덩',strain:'🧺 거름천에 거르기',pour:'🥛 우유통에 붓기',poop:'🪨 흙덩이 우수수',pee:'💦 무즙 튐',walk:'🔄 무순이 회전',w_badge:'🪪 사원증 받기',w_suit:'👕 위생복 착용',w_in:'🕘 출근 카드',w_air:'💨 에어샤워 통과',w_hall:'😳 공장 입장… 무?',w_boss:'👷 박반장 첫인사',w_fill:'🥛 우유통 채우기',w_deliver:'🛢️ 집유 탱크 납품',w_drink:'🥛 무우유 시음',w_talk:'💬 동료와 수다',w_crouch:'🧎 3번 뿌리 앞에 앉기',w_first:'🥛 무에서 첫 우유',w_rough:'😣 너무 세게 짬',w_slap:'💥 무청 따귀',w_out:'🕔 첫 퇴근',calm:'😍 무순이 기분 최고',dip:'🧴 젖꼭지 소독 마무리'};
+const DEV={first:'🥛 첫 우유',l1:'🍼 1리터 달성',l5:'🪣 5리터 달성',l10:'🏆 10리터 달성',warm:'🤲 손 비벼 녹이기',cold:'🥶 찬 손에 무순이 움찔',letdown:'💧 젖 내림 성공',bunt:'👊 밑동 툭툭',calf:'📣 반장 호통에 젖이 핑',pet:'🤚 무순이 쓰다듬기',moo:'🔊 무 우는 소리 듣기',slap:'💥 무청 따귀',swat:'🖐 손으로 파리 잡기',fly:'🪰 꼬리로 파리 쫓기',tired:'💪 팔 저림',rough:'😠 너무 세게 짬',save:'🪣 양동이 사수',kick:'💥 무가 양동이를 침',hair:'🌱 무청 풍덩',strain:'🧺 거름천에 거르기',pour:'🥛 우유통에 붓기',poop:'🪨 흙덩이 우수수',pee:'💦 무즙 튐',walk:'🔄 무순이 회전',w_badge:'🪪 사원증 받기',w_suit:'👕 위생복 착용',w_in:'🕘 출근 카드',w_air:'💨 에어샤워 통과',w_hall:'😳 공장 입장… 무?',w_boss:'👷 박반장 첫인사',w_fill:'🥛 우유통 채우기',w_deliver:'🛢️ 집유 탱크 납품',w_drink:'🥛 무우유 시음',w_talk:'💬 동료와 수다',rude:'😤 인사 없이 짜다 혼남',w_crouch:'🧎 3번 뿌리 앞에 앉기',w_first:'🥛 무에서 첫 우유',w_rough:'😣 너무 세게 짬',w_slap:'💥 무청 따귀',w_out:'🕔 첫 퇴근',calm:'😍 무순이 기분 최고',dip:'🧴 젖꼭지 소독 마무리'};
 let DIARY={};try{DIARY=JSON.parse(localStorage.getItem('mu_diary')||'{}');}catch(e){}
-function note(k){G.today.add(k);const first=!DIARY[k];DIARY[k]=(DIARY[k]||0)+1;try{localStorage.setItem('mu_diary',JSON.stringify(DIARY));}catch(e){}if(first&&(mode==='play'||mode==='world'))toast('📔 '+DEV[k]);}
+function note(k){if(k==='first'&&mode==='play'&&!G.today.has('pet')){setTimeout(()=>{say('📣 (반장) 신입! 인사도 안 하고 짜요? 무순이 섭섭해해요',2800);if(window.__g)0;},900);cow.mood=Math.max(0,cow.mood-20);setTimeout(()=>note('rude'),0);}G.today.add(k);const first=!DIARY[k];DIARY[k]=(DIARY[k]||0)+1;try{localStorage.setItem('mu_diary',JSON.stringify(DIARY));}catch(e){}if(first&&(mode==='play'||mode==='world'))toast('📔 '+DEV[k]);}
 function diaryHTML(){const n=Object.keys(DEV).filter(k=>DIARY[k]).length;return `<h2>📔 근무 일지</h2><p>지금까지 짠 우유 <b>${AV.life.toFixed(1)}L</b> · 겪은 일 ${n}/${Object.keys(DEV).length}</p><div class="dgrid">${Object.entries(DEV).map(([k,v])=>`<div class="${DIARY[k]?'':'no'}">${DIARY[k]?v:'???'}</div>`).join('')}</div>`;}
 /* ---------- input: drag down on each half, or hold F/J ---------- */
 const TOUCH={};
@@ -469,7 +477,7 @@ function hudUpdate(){zlUpdate();$('liters').firstChild.textContent=`🥛 오늘 
 function setMode(m){mode=m;document.body.dataset.mode=m;}
 function reset(){Object.assign(G,{total:0,squirts:0,rough:0,station:0,shake:0,let:.15,warm:false,rubbing:0,dirt:0,done:false,today:new Set(),t0:performance.now(),begT:rnd(45,70),tutGrab:0,tutBag:0,tutLet:0,tutAim:0,tutFly:0,tBunt:0,firstT:0,letSaid:0});BK.save=0;$('ovDone').hidden=true;G.flies.forEach(f=>S.remove(f.m));G.flies=[];G.poops.forEach(o=>S.remove(o.m));G.poops=[];Object.assign(BK,{L:0,tipping:false,tipT:0,pour:0,pourBack:0});puddleL=0;
   Object.assign(cow,{mood:72,walkT:0,offX:0,targX:0,kicked:false,animEnd:0,poopT:0,stomp:0,twitch:0,peeT:0});Object.assign(cow.next,{tail:5,moo:9,eat:22,walk:50,poop:rnd(60,90),fly:18,flyLand:rnd(16,24),stomp:rnd(38,55),calf:rnd(40,65),pee:rnd(95,140)});teats.forEach(t=>{t.milk=1;t.aimT=0;t.aimS=0;});teatM.color.copy(teatC);releaseHands();hands.forEach(h=>{h.mode='free';h.fat=0;h.p.copy(restPos(h));h.base.copy(h.p);});if(dog){dog.state='away';dog.root.visible=false;}cowPlay('Idle');document.body.classList.remove('taught');['nl1','nl5','nl10'].forEach(k=>G[k]=0);}
-function start(){ac();reset();$('ovTitle').hidden=true;setMode('play');{const b=$('act');b.style.display='';b.style.visibility='visible';b.dataset.l='';}msg('🏭 첫 출근 착유 라인');say('🥶 냉장 작업장은 춥다… 손부터 비벼 녹이자 (아래 버튼)',3400);tone(523,659,.15,.12,'triangle');setTimeout(()=>moo(1.4),900);let seen=0;try{seen=localStorage.getItem('mu_help');}catch(e){}if(!seen)setTimeout(openHelp,400);}
+function start(){ac();reset();$('ovTitle').hidden=true;setMode('play');{const b=$('act');b.style.display='';b.style.visibility='visible';b.dataset.l='';}msg('🏭 첫 출근 착유 라인');say('🥶 냉장 작업장은 춥다… 손부터 비벼 녹이자 (아래 버튼)',3400);tone(523,659,.15,.12,'triangle');setTimeout(()=>moo(1.4),900);}
 function pause(){if((mode!=='play'&&mode!=='world')||paused)return;paused=true;$('pStat').innerHTML=diaryHTML();$('ovPause').hidden=false;if(AC)AC.suspend();save();}
 function resume(){if(!paused)return;paused=false;$('ovPause').hidden=true;if(AC)AC.resume();last=performance.now();}
 function save(){try{localStorage.setItem('mu_life',AV.life.toFixed(3));}catch(e){}}
@@ -678,8 +686,7 @@ function nearest(){const me=WD.me.pos;let best=null,bd=1e9;const cand=[];
   cand.push({k:'talk',o:WD.people.boss,p:WD.people.boss.pos,r:1.6});WD.workers.forEach(w=>cand.push({k:'talk',o:w,p:w.pos,r:1.5}));
   cand.forEach(c=>{const d=Math.hypot(c.p.x-me.x,c.p.z-me.z);if(d<c.r&&d<bd){bd=d;best=c;}});return best;}
 function wActs(){const n=WD.busy||WD.milking?null:nearest(),A=[];const car=WD.carry;
-  if(WD.milking){A.push(['✊ 꾹— 짜기 (연타)',squeezeOnce]);A.push(['🧍 일어나기',stopMilk]);}
-  if(n&&n.k==='root'&&!car)A.push(['🥛 3번 뿌리 젖 짜기',startMilk]);
+  if(n&&n.k==='root'&&!car)A.push(['🥛 3번 뿌리 젖 짜기',()=>goMilk(WD.myRoot)]);
   if(n){if(n.k==='guard'){if(!WD.badge)A.push(['🪪 사원증 받기',getBadge]);else A.push(['💬 경비 아저씨',()=>talk(n.o)]);}
     if(n.k==='suit'){if(!WD.suit)A.push(['👕 위생복 갈아입기',suitUp]);else A.push(['👕 위생복 착용 완료',null]);}
     if(n.k==='clock'){if(!WD.inCard)A.push(['🕘 출근 카드 찍기',()=>punch(true)]);else if(!WD.outCard)A.push(['🕔 퇴근 카드 찍기',()=>punch(false)]);}
@@ -719,7 +726,8 @@ const SQ=[];function squirt(r,aim){for(let i=0;i<8;i++){let d=SQ.find(d=>!d.m.vi
 function radShiver(k){WD.shiver=Math.max(WD.shiver||0,k);noise(.4,140,'lowpass',.25*k);}
 /* ---- to the station and back ---- */
 let milkCow=null;
-function goMilk(r){if(!WD.suit||!WD.blown){bubble(WD.me,'위생복 입고 에어샤워부터…',1800);return;}milkCow=r;face(V(RX,0,RZ));busyAnim('cin',1.0,()=>{},{ts:1.8});fade(()=>{start();$('exitBtn').hidden=false;},700);}
+function goMilk(r){if(!WD.suit||!WD.blown){bubble(WD.me,'위생복 입고 에어샤워부터…',1800);return;}milkCow=r;const me=WD.me;me.pos.set(RX+Math.cos(r.a)*1.32,0,RZ+Math.sin(r.a)*1.32);face(V(RX,0,RZ));busyAnim('cin',1.0,()=>{},{ts:1.8});
+  const go=()=>fade(()=>{document.querySelectorAll('.bub').forEach(e=>e.style.display='none');start();$('exitBtn').hidden=false;},700);if(!WD.ruled){WD.ruled=1;setTimeout(()=>{$('ovRule').hidden=false;},600);$('rOk').onclick=()=>{$('ovRule').hidden=true;go();};}else setTimeout(go,500);}
 function backToWorld(){const L=BK.L;fade(()=>{setMode('world');$('exitBtn').hidden=true;$('ovDone').hidden=true;const r=WD.myRoot;const sp=V(RX+Math.cos(r.a)*1.75,0,RZ+Math.sin(r.a)*1.75);
   if(L>.15){const side=V(-Math.sin(r.a),0,Math.cos(r.a));const c=addCan(sp.x+side.x*.7,sp.z+side.z*.7,true);c.liters=L;r.lv=Math.min(1,r.lv+L/2);msg(`🥛 ${L.toFixed(1)}L 담았다`);setTimeout(()=>bubble(WD.me,'우유통 가득! 집유 탱크로 날라야지',2600),400);note('w_fill');}
   WD.me.pos.copy(sp);WD.me.yaw=Math.atan2(RX-sp.x,RZ-sp.z);WD.camYaw=WD.me.yaw+Math.PI;},700);}
