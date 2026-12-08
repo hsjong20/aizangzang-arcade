@@ -268,7 +268,7 @@ function msg(t){const e=$('msg');e.textContent=t;e.classList.remove('on');void e
 let sayH=0;function say(t,ms=2200){const e=$('say');e.textContent=t;e.classList.add('on');clearTimeout(sayH);sayH=setTimeout(()=>e.classList.remove('on'),ms);}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');}
 /* 목장 일기 */
-const DEV={first:'🥛 첫 우유',l1:'🍼 1리터 달성',l5:'🪣 5리터 달성',l10:'🏆 10리터 달성',warm:'🤲 손 비벼 녹이기',cold:'🥶 찬 손에 무순이 움찔',letdown:'💧 젖 내림 성공',bunt:'👊 밑동 툭툭',calf:'📣 반장 호통에 젖이 핑',pet:'🤚 무순이 쓰다듬기',moo:'🔊 무 우는 소리 듣기',slap:'💥 무청 따귀',swat:'🖐 손으로 파리 잡기',fly:'🪰 꼬리로 파리 쫓기',tired:'💪 팔 저림',rough:'😠 너무 세게 짬',save:'🪣 양동이 사수',kick:'💥 무가 양동이를 침',hair:'🌱 무청 풍덩',strain:'🧺 거름천에 거르기',pour:'🥛 우유통에 붓기',poop:'🪨 흙덩이 우수수',pee:'💦 무즙 튐',walk:'🔄 무순이 회전',w_badge:'🪪 사원증 받기',w_suit:'👕 위생복 착용',w_in:'🕘 출근 카드',w_air:'💨 에어샤워 통과',w_hall:'😳 공장 입장… 무?',w_boss:'👷 박반장 첫인사',w_fill:'🥛 우유통 채우기',w_deliver:'🛢️ 집유 탱크 납품',w_drink:'🥛 무우유 시음',w_talk:'💬 동료와 수다',rude:'😤 인사 없이 짜다 혼남',w_crouch:'🧎 3번 뿌리 앞에 앉기',w_first:'🥛 무에서 첫 우유',w_rough:'😣 너무 세게 짬',w_slap:'💥 무청 따귀',w_out:'🕔 첫 퇴근',calm:'😍 무순이 기분 최고',dip:'🧴 젖꼭지 소독 마무리'};
+const DEV={first:'🥛 첫 우유',l1:'🍼 1리터 달성',l5:'🪣 5리터 달성',l10:'🏆 10리터 달성',warm:'🤲 손 비벼 녹이기',cold:'🥶 찬 손에 무순이 움찔',letdown:'💧 젖 내림 성공',bunt:'👊 밑동 툭툭',calf:'📣 반장 호통에 젖이 핑',pet:'🤚 무순이 쓰다듬기',moo:'🔊 무 우는 소리 듣기',slap:'💥 무청 따귀',swat:'🖐 손으로 파리 잡기',fly:'🪰 꼬리로 파리 쫓기',tired:'💪 팔 저림',rough:'😠 너무 세게 짬',save:'🪣 양동이 사수',kick:'💥 무가 양동이를 침',hair:'🌱 무청 풍덩',strain:'🧺 거름천에 거르기',pour:'🥛 우유통에 붓기',poop:'🪨 흙덩이 우수수',pee:'💦 무즙 튐',walk:'🔄 무순이 회전',w_badge:'🪪 사원증 받기',w_suit:'👕 위생복 착용',w_in:'🕘 출근 카드',w_air:'💨 에어샤워 통과',w_hall:'😳 공장 입장… 무?',w_boss:'👷 박반장 첫인사',w_fill:'🥛 우유통 채우기',w_deliver:'🛢️ 집유 탱크 납품',w_drink:'🥛 무우유 시음',w_talk:'💬 동료와 수다',rude:'😤 인사 없이 짜다 혼남',w_wash:'🧼 손 씻기 30초',w_boot:'🥾 장화 소독',w_lunch:'🍱 무 천지 점심',w_coffee:'☕ 믹스커피',w_vend:'🥤 무럭 자판기',w_tv:'📺 신입 교육 영상',w_board:'📌 게시판 구경',w_lab:'🚪 원료연구실 엿보기',w_petrad:'🤚 무순이 쓰다듬기',w_slip:'💦 무즙에 미끄덩',w_crouch:'🧎 3번 뿌리 앞에 앉기',w_first:'🥛 무에서 첫 우유',w_rough:'😣 너무 세게 짬',w_slap:'💥 무청 따귀',w_out:'🕔 첫 퇴근',calm:'😍 무순이 기분 최고',dip:'🧴 젖꼭지 소독 마무리'};
 let DIARY={};try{DIARY=JSON.parse(localStorage.getItem('mu_diary')||'{}');}catch(e){}
 function note(k){if(k==='first'&&mode==='play'&&!G.today.has('pet')){setTimeout(()=>{say('📣 (반장) 신입! 인사도 안 하고 짜요? 무순이 섭섭해해요',2800);if(window.__g)0;},900);cow.mood=Math.max(0,cow.mood-20);setTimeout(()=>note('rude'),0);}G.today.add(k);const first=!DIARY[k];DIARY[k]=(DIARY[k]||0)+1;try{localStorage.setItem('mu_diary',JSON.stringify(DIARY));}catch(e){}if(first&&(mode==='play'||mode==='world'))toast('📔 '+DEV[k]);}
 function diaryHTML(){const n=Object.keys(DEV).filter(k=>DIARY[k]).length;return `<h2>📔 근무 일지</h2><p>지금까지 짠 우유 <b>${AV.life.toFixed(1)}L</b> · 겪은 일 ${n}/${Object.keys(DEV).length}</p><div class="dgrid">${Object.entries(DEV).map(([k,v])=>`<div class="${DIARY[k]?'':'no'}">${DIARY[k]?v:'???'}</div>`).join('')}</div>`;}
@@ -592,7 +592,7 @@ async function buildWorld(pr){const sc=new THREE.Scene();WD.sc=sc;
   wsign(sc,'직원 출입구','#24324f','#fff',-6,2.75,2.14,0,1.3,.3);
   // inside: front section (locker room on the left), wall at z=-3 with the air shower
   const flo=new THREE.Mesh(new THREE.PlaneGeometry(24,20),std({map:epoxyT,roughness:.3,metalness:.05}));flo.rotation.x=-Math.PI/2;flo.position.set(0,.01,-8);flo.receiveShadow=true;sc.add(flo);
-  FW(-12,-3,-4.7,-3,7,0,inM);FW(-3.3,-3,12,-3,7,0,inM);FW(-4.7,-3,-3.3,-3,4.6,2.4,inM);FW(-2,-3,-2,2,3.2,0,inM);
+  FW(-12,-3,-4.7,-3,7,0,inM);FW(-3.3,-3,3,-3,7,0,inM);FW(4.4,-3,12,-3,7,0,inM);FW(3,-3,4.4,-3,4.6,2.4,inM);FW(-4.7,-3,-3.3,-3,4.6,2.4,inM);FW(-2,-3,-2,2,3.2,0,inM);
   {const c=new THREE.Mesh(new THREE.BoxGeometry(10,.1,5),inM);c.position.set(-7,3.25,-.5);sc.add(c);const lp=new THREE.PointLight(0xffffff,3,10,1.4);lp.position.set(-7,2.9,-.5);sc.add(lp);[-9,-5].forEach(x=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.4),new THREE.MeshBasicMaterial({color:0xffffff}));p.rotation.x=Math.PI/2;p.position.set(x,3.19,-.5);sc.add(p);});}
   // locker room
   {const lm=std({color:0xdfe5ea,metalness:.4,roughness:.45});const L=new THREE.Mesh(new THREE.BoxGeometry(4.8,1.9,.5),lm);L.position.set(-9.4,.95,1.6);L.castShadow=true;sc.add(L);seg(-11.8,1.35,-7,1.35);
@@ -610,6 +610,22 @@ async function buildWorld(pr){const sc=new THREE.Scene();WD.sc=sc;
     const dm=new THREE.MeshPhysicalMaterial({color:0xd8e8f0,transmission:.8,roughness:.05,transparent:true,opacity:.3,depthWrite:false});WD.bdIn=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.3),dm);WD.bdIn.position.set(-4,1.15,-1.42);sc.add(WD.bdIn);WD.bdOut=new THREE.Mesh(new THREE.PlaneGeometry(1.2,2.3),dm);WD.bdOut.position.set(-4,1.15,-2.98);sc.add(WD.bdOut);
     wsign(sc,'AIR SHOWER','#1f4fa8','#fff',-4,2.6,-1.38,0,1.2,.25);WD.booth={x:-4,z:-2.2};
     const pts=[];for(let i=0;i<120;i++)pts.push(0,0,0);WD.airP=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(pts,3)),new THREE.PointsMaterial({color:0xffffff,size:.02,transparent:true,opacity:.8}));WD.airP.visible=false;WD.airP.frustumCulled=false;sc.add(WD.airP);}
+  // break room (휴게실): lunch counter, coffee, vending machine, training video
+  {const c=new THREE.Mesh(new THREE.BoxGeometry(14,.1,5),inM);c.position.set(5,3.25,-.5);sc.add(c);const lp=new THREE.PointLight(0xfff1dd,3,12,1.4);lp.position.set(6,2.9,-.5);sc.add(lp);
+    const fl=new THREE.Mesh(new THREE.PlaneGeometry(14,5),std({map:ctex(256,256,(g,w,h)=>{g.fillStyle='#d9cdb8';g.fillRect(0,0,w,h);g.strokeStyle='#bfb29b';g.lineWidth=3;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,h);g.stroke();g.beginPath();g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke();}},[7,2.5]),roughness:.5}));fl.rotation.x=-Math.PI/2;fl.position.set(5,.015,-.5);sc.add(fl);
+    wsign(sc,'휴게실','#8a6a4a','#fff',3.7,2.65,-3.14,Math.PI,1,.3);
+    const tb=new THREE.Mesh(new RoundedBoxGeometry(2.2,.06,1,2,.02),std({color:0xf2efe8,roughness:.4}));tb.position.set(6.5,.75,-.7);sc.add(tb);circ(6.5,-.7,1.05);[[-.9,-.4],[.9,-.4],[-.9,.4],[.9,.4]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.75,8),steelM);l.position.set(6.5+x,.375,-.7+z);sc.add(l);});
+    for(const [x,z] of [[5.8,-1.45],[7.2,-1.45],[5.8,.05],[7.2,.05]]){const ch=new THREE.Mesh(new RoundedBoxGeometry(.42,.06,.42,2,.02),std({color:0x2e7d32,roughness:.6}));ch.position.set(x,.45,z);sc.add(ch);}
+    const ct=new THREE.Mesh(new THREE.BoxGeometry(3,.95,.6),std({color:0xc9ced2,metalness:.5,roughness:.35}));ct.position.set(3.4,.475,1.6);sc.add(ct);seg(1.9,1.3,4.9,1.3);
+    const tray=new THREE.Group();const tr=new THREE.Mesh(new RoundedBoxGeometry(.42,.02,.3,2,.01),std({color:0xd0d4d8,metalness:.7,roughness:.3}));tray.add(tr);[[-.12,-.06,0xf6f1e6],[.0,-.06,0xd84a2a],[.12,-.06,0xe8b06a],[-.08,.07,0xf8f6ef],[.1,.07,0xf5ecd6]].forEach(([x,z,c])=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.055,.045,.04,14),std({color:c,roughness:.6}));b.position.set(x,.03,z);tray.add(b);});for(let i=0;i<3;i++){const t=tray.clone();t.position.set(2.6+i*.55,.96,1.6);sc.add(t);}WD.tray=tray;
+    wsign(sc,'오늘의 점심\n무국 · 무생채 · 깍두기 · 무밥','#ffffff','#c8324a',3.4,1.75,1.86,Math.PI,2.2,.7,34);WD.lunch={x:3.4,z:.8};
+    const cm=new THREE.Mesh(new THREE.BoxGeometry(.6,1.1,.5),std({color:0x222428,roughness:.4}));cm.position.set(7.8,1.5,1.65);sc.add(cm);const cb=new THREE.Mesh(new THREE.BoxGeometry(.9,.95,.55),std({color:0x8a6a4a}));cb.position.set(7.8,.475,1.65);sc.add(cb);wsign(sc,'믹스커피','#222428','#ffd84a',7.8,2.2,1.86,Math.PI,.7,.2);WD.coffee={x:7.8,z:.9};seg(7.3,1.35,8.3,1.35);
+    const vm=new THREE.Mesh(new THREE.BoxGeometry(1,1.9,.8),[std({color:0x2e7d32}),std({color:0x2e7d32}),std({color:0x2e7d32}),std({color:0x2e7d32}),std({color:0x2e7d32}),std({map:ctex(256,480,(g,w,h)=>{g.fillStyle='#2e7d32';g.fillRect(0,0,w,h);g.fillStyle='#e8f5e9';g.fillRect(14,14,w-28,h*.62);for(let r=0;r<4;r++)for(let c=0;c<3;c++){g.fillStyle=['#ffffff','#f1f8e9','#fff8e1'][c];g.fillRect(30+c*70,30+r*70,50,56);g.fillStyle='#2e7d32';g.font='bold 14px sans-serif';g.textAlign='center';g.fillText(['무우유','무라떼','무식혜'][c],55+c*70,98+r*70);}g.fillStyle='#fff';g.font='bold 34px "Black Han Sans",sans-serif';g.textAlign='center';g.fillText('무럭 자판기',w/2,h*.78);}),roughness:.4})]);vm.position.set(10.2,.95,1.5);vm.rotation.y=Math.PI;sc.add(vm);seg(9.7,1.1,10.7,1.1);WD.vend={x:10.2,z:.6};
+    const tvc=document.createElement('canvas');tvc.width=320;tvc.height=180;WD.tvc=tvc;WD.tvt=new THREE.CanvasTexture(tvc);WD.tvt.colorSpace=THREE.SRGBColorSpace;const tv=new THREE.Mesh(new THREE.BoxGeometry(.06,.7,1.2),[std({color:0x111111}),new THREE.MeshBasicMaterial({map:WD.tvt}),std({color:0x111111}),std({color:0x111111}),std({color:0x111111}),std({color:0x111111})]);tv.position.set(11.84,1.9,-1.2);sc.add(tv);WD.tv={x:10.9,z:-1.2};drawTV(0);
+    const bin=new THREE.Mesh(new THREE.CylinderGeometry(.2,.17,.55,16),std({color:0x2a6ad8}));bin.position.set(11.4,.27,.9);sc.add(bin);circ(11.4,.9,.25);}
+  // boot disinfection tray in front of the air shower, hand sink is in the locker room
+  {const t=new THREE.Mesh(new THREE.BoxGeometry(1.2,.06,.8),std({color:0x1565c0,roughness:.3}));t.position.set(-4,.03,-.8);sc.add(t);const w=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.7),std({color:0x7fb2e5,roughness:.05,transparent:true,opacity:.7}));w.rotation.x=-Math.PI/2;w.position.set(-4,.065,-.8);sc.add(w);wsign(sc,'장화 소독','#1565c0','#fff',-4,.5,-.39,0,.6,.18);}
+  WD.sink={x:-6.5,z:-2.0};
   pr&&pr();
   /* the hall */
   {const lp=[[-7,-7],[7,-7],[-7,-15],[7,-15]];lp.forEach(([x,z],i)=>{const l=new THREE.PointLight(0xe8f0ff,3,15,1.4);l.position.set(x,6.4,z);sc.add(l);const p=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.5),new THREE.MeshBasicMaterial({color:0xffffff}));p.rotation.x=Math.PI/2;p.position.set(x,7.28,z);sc.add(p);if(i===2){WD.flickL=l;WD.flickP=p;}});
@@ -627,7 +643,7 @@ async function buildWorld(pr){const sc=new THREE.Scene();WD.sc=sc;
       const pw=V(RX+Math.cos(a)*1.0,0,RZ+Math.sin(a)*1.0);const pail=new THREE.Group();const pp=new THREE.Mesh(new THREE.CylinderGeometry(.15,.12,.28,20,1,true),std({color:0xc7ced4,metalness:.85,roughness:.32,side:THREE.DoubleSide}));pp.position.y=.14;pail.add(pp);const mk=new THREE.Mesh(new THREE.CircleGeometry(.14,20),std({color:0xfbf8f0,roughness:.3}));mk.rotation.x=-Math.PI/2;mk.position.y=.05;pail.add(mk);pail.position.copy(pw);sc.add(pail);
       const tip=m.localToWorld(V(0,-.42,0));WD.roots.push({i,a,m,tip:V(RX+x,.72,RZ+z),pail,milk:mk,lv:rnd(.05,.2)});
       wsign(sc,String(i+1)+'번','#1f4fa8','#fff',RX+Math.cos(a)*2.62,2.2,RZ+Math.sin(a)*2.62,-a+Math.PI/2,.5,.24);}
-    WD.myRoot=WD.roots[2];}
+    WD.myRoot=WD.roots[2];const an=new THREE.Object3D();an.position.set(RX,1.2,RZ+2.2);sc.add(an);WD.radA={root:an,bh:.8,lineT:0};}
   // milk lines: tanks, pipes, a bottling conveyor
   {for(let i=0;i<3;i++){const z=-6-i*4;const t=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,5,40),steelM);t.position.set(9.7,2.5,z);t.castShadow=true;sc.add(t);const c=new THREE.Mesh(new THREE.SphereGeometry(1.3,40,12,0,Math.PI*2,0,Math.PI/2),steelM);c.position.set(9.7,5,z);sc.add(c);circ(9.7,z,1.45);wsign(sc,'집유 탱크 '+(i+1),'#24324f','#fff',8.36,2.4,z,-Math.PI/2,1.1,.3);
       const p=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,9.7,12),steelM);p.rotation.z=Math.PI/2;p.position.set(4.85,6.2-i*.25,z);sc.add(p);}
@@ -640,6 +656,23 @@ async function buildWorld(pr){const sc=new THREE.Scene();WD.sc=sc;
     // QC table: taste the product
     const tb=new THREE.Mesh(new THREE.BoxGeometry(1.8,.08,.8),std({color:0xffffff,roughness:.4}));tb.position.set(-8.6,.9,-6.5);sc.add(tb);[[-.8,-.3],[.8,-.3],[-.8,.3],[.8,.3]].forEach(([dx,dz])=>W2(.05,.9,.05,steelM,-8.6+dx,.45,-6.5+dz));circ(-8.6,-6.5,.9);
     for(let i=0;i<4;i++){const b=bg.clone();b.position.set(-9.1+i*.28,.94,-6.4);sc.add(b);}wsign(sc,'품질관리 · 시음','#2e7d32','#fff',-8.6,1.9,-7.0,0,1.6,.35);WD.qc={x:-8.6,z:-5.7};}
+  // notice board
+  {const nb=ctex(512,380,(g,w,h)=>{g.fillStyle='#b98a5a';g.fillRect(0,0,w,h);const note=(x,y,ww,hh,c,t,ang)=>{g.save();g.translate(x,y);g.rotate(ang);g.fillStyle=c;g.fillRect(0,0,ww,hh);g.fillStyle='#d32f2f';g.beginPath();g.arc(ww/2,8,6,0,7);g.fill();g.fillStyle='#222';g.font='bold 19px sans-serif';t.split('\n').forEach((s,i)=>g.fillText(s,10,36+i*24));g.restore();};
+    note(18,18,220,150,'#fffde7','이달의 착유왕\n김순자 님 312L\n(23년차)',-.03);note(262,22,230,130,'#e3f2fd','무순이 생일 D-12\n케이크 대신\n물 2톤 준비',.04);note(22,200,230,150,'#fce4ec','분실물: 장갑 한 짝\n(무청에 걸려 있음)',.02);note(272,180,220,170,'#f1f8e9','건강검진 안내\n"요즘 피부가\n하얘졌어요" 상담',-.04);});
+    const b=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1.8),std({map:nb,roughness:.8}));b.position.set(7,1.8,-3.15);b.rotation.y=Math.PI;sc.add(b);WD.board={x:7,z:-3.9};}
+  // radish-juice puddles near the roots
+  WD.puds=[];for(let i=0;i<4;i++){const a=rnd(0,6.28),r=rnd(2.0,2.8);const m=new THREE.Mesh(new THREE.CircleGeometry(rnd(.3,.5),20),std({color:0xf4f6f0,roughness:.05,transparent:true,opacity:.75}));m.rotation.x=-Math.PI/2;m.scale.y=rnd(.6,1);m.position.set(RX+Math.cos(a)*r,.02,RZ+Math.sin(a)*r);sc.add(m);WD.puds.push(m);}
+  wsign(sc,'미끄럼 주의 (무즙)','#ffd84a','#222',RX+3.6,1.0,RZ+1.5,-.9,.9,.22);
+  // a little self-driving cart hauling crates across the floor
+  {const g=new THREE.Group();const body=new THREE.Mesh(new RoundedBoxGeometry(1.1,.35,.75,3,.06),std({color:0xff8f00,roughness:.5}));body.position.y=.25;g.add(body);const lt=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),new THREE.MeshBasicMaterial({color:0xffd84a}));lt.position.set(0,.5,0);g.add(lt);WD.agvL=lt;
+    for(let i=0;i<2;i++){const cr=new THREE.Mesh(new THREE.BoxGeometry(.5,.28,.38),std({color:0x2e7d32,roughness:.7}));cr.position.set(-.25+i*.5,.56,0);g.add(cr);for(let k=0;k<6;k++){const bt=WD.bottle?null:null;}}
+    g.position.set(-9,0,-14.2);sc.add(g);WD.agv={g,dir:1,x:-9,col:circ(-9,-14.2,.7),wait:0};}
+  // locked glass room in the corner: 원료연구실
+  {const gm=new THREE.MeshPhysicalMaterial({color:0xbfe8c8,transmission:.6,roughness:.1,transparent:true,opacity:.35,depthWrite:false});const w1=new THREE.Mesh(new THREE.BoxGeometry(3.4,3,.05),gm);w1.position.set(-10.3,1.5,-14.6);sc.add(w1);const w2=new THREE.Mesh(new THREE.BoxGeometry(.05,3,3.4),gm);w2.position.set(-8.6,1.5,-16.3);sc.add(w2);seg(-12,-14.6,-8.6,-14.6);seg(-8.6,-14.6,-8.6,-18);
+    const gl=new THREE.PointLight(0x7cff9a,3,5,1.5);gl.position.set(-10.3,2.2,-16.3);sc.add(gl);WD.labL=gl;
+    for(let i=0;i<6;i++){const x=-11.5+(i%3)*.9,z=-17.4+Math.floor(i/3)*.9;const j=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.7,20),new THREE.MeshPhysicalMaterial({color:0xc8ffd0,transmission:.8,roughness:.05,transparent:true,opacity:.5}));j.position.set(x,1.25,z);sc.add(j);const st=new THREE.Mesh(new THREE.BoxGeometry(.5,.9,.5),steelM);st.position.set(x,.45,z);sc.add(st);
+      const baby=new THREE.Mesh(radishLathe([[0,0],[.04,.03],[.08,.09],[.1,.16],[.09,.22],[.05,.26],[0,.27]],24),radM);baby.position.set(x,1.05,z);baby.rotation.z=Math.PI;baby.position.y=1.42;baby.userData.ph=rnd(0,6);sc.add(baby);(WD.babies=WD.babies||[]).push(baby);}
+    wsign(sc,'출입금지 · 원료연구실','#c62828','#fff',-10.3,2.6,-14.56,0,2.2,.35);WD.lab={x:-10.3,z:-13.9};}
   // banners
   wsign(sc,'안전제일 — 무청 접근 주의','#ffd84a','#222',-11.86,4.6,-10,Math.PI/2,5,.8);wsign(sc,'오늘 생산 목표 2,400L · 현재 1,812L','#24324f','#7cffb2',0,5.6,-17.86,0,8,.9);
   wsign(sc,'환영합니다! 3번 뿌리 신입 사원','#ffffff','#c8324a',11.86,4.6,-10,-Math.PI/2,5,.8);wsign(sc,'무에서 짠 진짜 우유 · 무럭우유','#2e7d32','#fff',0,6.1,-3.14,Math.PI,7,.8);
@@ -683,6 +716,8 @@ function nearest(){const me=WD.me.pos;let best=null,bd=1e9;const cand=[];
   WD.cans.forEach(c=>{if(c!==WD.carry)cand.push({k:'can',o:c,p:c.g.position,r:c.full?1.2:.75});});
   cand.push({k:'guard',o:WD.people.guard,p:WD.people.guard.pos,r:2.0});cand.push({k:'suit',p:V(WD.suitSpot.x,0,WD.suitSpot.z),r:1.4});if(!WD.blown)cand.push({k:'booth',p:V(WD.booth.x,0,-.9),r:1.5});cand.push({k:'clock',p:V(WD.clockSpot.x,0,WD.clockSpot.z),r:.9});
   const mr=WD.myRoot;cand.push({k:'root',o:mr,p:V(RX+Math.cos(mr.a)*1.5,0,RZ+Math.sin(mr.a)*1.5),r:1.0});cand.push({k:'tank',p:V(WD.tank.x,0,WD.tank.z),r:1.4});cand.push({k:'qc',p:V(WD.qc.x,0,WD.qc.z),r:1.2});
+  cand.push({k:'sink',p:V(WD.sink.x,0,WD.sink.z),r:1.0});cand.push({k:'lunch',p:V(WD.lunch.x,0,WD.lunch.z),r:1.1});cand.push({k:'coffee',p:V(WD.coffee.x,0,WD.coffee.z),r:.9});cand.push({k:'vend',p:V(WD.vend.x,0,WD.vend.z),r:.9});cand.push({k:'tv',p:V(WD.tv.x,0,WD.tv.z),r:1.3});cand.push({k:'board',p:V(WD.board.x,0,WD.board.z),r:1.4});cand.push({k:'lab',p:V(WD.lab.x,0,WD.lab.z),r:1.4});
+  {const d=Math.hypot(me.x-RX,me.z-RZ);if(d<2.6&&d>1.5)cand.push({k:'pet',p:V(RX+(me.x-RX)/d*1.6,0,RZ+(me.z-RZ)/d*1.6),r:1.2});}
   cand.push({k:'talk',o:WD.people.boss,p:WD.people.boss.pos,r:1.6});WD.workers.forEach(w=>cand.push({k:'talk',o:w,p:w.pos,r:1.5}));
   cand.forEach(c=>{const d=Math.hypot(c.p.x-me.x,c.p.z-me.z);if(d<c.r&&d<bd){bd=d;best=c;}});return best;}
 function wActs(){const n=WD.busy||WD.milking?null:nearest(),A=[];const car=WD.carry;
@@ -695,6 +730,9 @@ function wActs(){const n=WD.busy||WD.milking?null:nearest(),A=[];const car=WD.ca
     if(n.k==='can'&&!car)A.push([n.o.full?'💪 우유통 들기':'🫙 빈 통',n.o.full?()=>pickCan(n.o):null]);
     if(n.k==='tank'){if(car)A.push(['🥛 집유 탱크에 붓기',()=>deliver()]);else A.push(['🥛 집유 탱크',null]);}
     if(n.k==='qc'&&!car)A.push(['🥛 무우유 시음',()=>drinkMilk()]);
+    if(n.k==='sink'&&!car)A.push(['🧼 손 씻기 (30초)',washHands]);if(n.k==='lunch'&&!car)A.push(['🍱 점심 먹기',eatLunch]);if(n.k==='coffee'&&!car)A.push(['☕ 믹스커피 타기',coffee]);if(n.k==='vend'&&!car)A.push(['🥤 자판기',vend]);
+    if(n.k==='tv')A.push(['📺 신입 교육 영상 보기',watchTV]);if(n.k==='board')A.push(['📌 게시판 보기',()=>{bubble(WD.me,pick(['이달의 착유왕… 312리터?','무순이 생일… 물 2톤?','"요즘 피부가 하얘졌어요" 상담…?']),2600);note('w_board');}]);
+    if(n.k==='lab')A.push(['🚪 원료연구실 (출입금지)',peekLab]);if(n.k==='pet'&&!car)A.push(['🤚 무순이 쓰다듬기',petRadish]);
     if(n.k==='talk')A.push(['💬 말 걸기',()=>talk(n.o)]);}
   if(car&&!(n&&n.k==='tank'))A.push(['⬇ 내려놓기',()=>dropCan()]);
   [['act',0],['act2',1]].forEach(([id,i])=>{const b=$(id),a=A[i];const l=a?a[0]:'';if(b.dataset.l!==l){b.dataset.l=l;b.textContent=l;}b.style.display=a?'block':'none';b.disabled=!(a&&a[1]);b._fn=a&&a[1];});}
@@ -711,6 +749,17 @@ function deliver(){const c=WD.carry;face(V(9.7,0,-6));busyAnim('cin',1.1,()=>{},
 function drinkMilk(){face(V(WD.qc.x,0,WD.qc.z-1));const P=WD.me;const hb=P.bone('Bip01_R_Hand');const b=WD.bottle.clone();b.scale.setScalar(100);hb.add(b);b.position.set(8,3,0);b.rotation.set(0,0,-1.57);WD.busy=true;if(P.mask)P.mask.visible=false;play(P,'drink',{once:true,fade:.3});
   let gl=0;const iv=setInterval(()=>{gl++;if(gl>3&&gl<11&&gl%2===0){tone(150,90,.12,.22,'sine');noise(.08,500,'lowpass',.12);}},500);
   setTimeout(()=>{clearInterval(iv);hb.remove(b);WD.busy=false;if(P.mask)P.mask.visible=true;play(P,'idle');WD.stam=1;WD.drank++;bubble(P,pick(['…우유 맞네? 끝맛이 살짝 시원하고 알싸한데','고소한데… 왜 무 향이 나지','깍두기랑 먹고 싶은 맛이다']),2800);note('w_drink');},6500);}
+/* ---- small things to do around the factory ---- */
+function washHands(){face(V(WD.sink.x,0,-2.7));busyAnim('look',3.2);const st=loopNoise(2600,'bandpass',.12,.8);let n=30;const iv=setInterval(()=>{n-=10;msg(`🧼 손 씻는 중… ${Math.max(0,n)}초`);},1000);setTimeout(()=>{st();clearInterval(iv);WD.washed=1;bubble(WD.me,'뽀득뽀득. 위생 철저',1800);note('w_wash');},3000);}
+function eatLunch(){const h=WD.clk/60;if(h<11.5){bubble(WD.me,'점심은 11시 반부터래…',1600);return;}if(WD.ate){bubble(WD.me,'배불러… 무 천지였다',1600);return;}face(V(WD.lunch.x,0,1.6));busyAnim('drink',5);const t=WD.tray.clone();t.position.set(WD.me.pos.x,.78,WD.me.pos.z);WD.sc.add(t);
+  [[1.2,'무국 한 숟갈…'],[2.6,'무생채…'],[4,'깍두기… 무 천지다']].forEach(([d,s])=>setTimeout(()=>{bubble(WD.me,s,1300);noise(.1,900,'lowpass',.12);},d*1000));setTimeout(()=>{WD.sc.remove(t);WD.ate=1;WD.stam=1;WD.mood=Math.min(1,WD.mood+.2);note('w_lunch');},5200);}
+function coffee(){face(V(WD.coffee.x,0,1.6));busyAnim('drink',4.5);noise(.6,1800,'bandpass',.12);setTimeout(()=>{tone(300,200,.3,.08,'sine');},900);setTimeout(()=>{bubble(WD.me,pick(['캬~ 믹스커피는 진리','…이 프림도 무로 만든 건 아니겠지']),2200);WD.stam=Math.min(1,WD.stam+.4);note('w_coffee');},4500);}
+function vend(){face(V(WD.vend.x,0,1.5));busyAnim('cin',1.4,()=>{},{ts:2});tone(900,900,.06,.08,'square');setTimeout(()=>{noise(.2,250,'lowpass',.4);bubble(WD.me,pick(['무우유… 무라떼… 무식혜?','무식혜 뽑았다. 시원하다','버튼이 다 무네']),2200);note('w_vend');},900);}
+const TVF=[['무럭우유','신입 사원 교육 영상'],['1987년','창업주 박무럭, 밭에서 무를 짜다'],['"나오길래 짰습니다"','— 창업주 인터뷰'],['우리의 약속','소는 한 마리도 쓰지 않습니다'],['무순이','올해로 37세'],['질문은','받지 않습니다']];
+function drawTV(i){const c=WD.tvc,g=c.getContext('2d');g.fillStyle=i%2?'#0d1b2a':'#1b2a1b';g.fillRect(0,0,c.width,c.height);g.fillStyle='#fff';g.textAlign='center';const [a,b]=TVF[i%TVF.length];g.font='bold 34px "Black Han Sans",sans-serif';g.fillText(a,160,78);g.font='bold 20px sans-serif';g.fillText(b,160,120);g.fillStyle='rgba(255,255,255,.08)';for(let y=0;y<c.height;y+=4)g.fillRect(0,y,c.width,1);WD.tvt.needsUpdate=true;}
+function watchTV(){face(V(11.8,0,-1.2));WD.busy=true;play(WD.me,'idle');let i=0;const step=()=>{drawTV(i);msg('📺 '+TVF[i].join(' — '));tone(440,440,.05,.04,'sine');i++;if(i<TVF.length)setTimeout(step,1800);else{WD.busy=false;bubble(WD.me,'…질문은 안 받는구나',2000);note('w_tv');}};step();}
+function peekLab(){face(V(-10.3,0,-15.5));busyAnim('look',2.2);setTimeout(()=>{bubble(WD.me,'잠겨 있다… 안에 저건… 아기 무?',2600);noise(.6,120,'lowpass',.2);note('w_lab');},800);setTimeout(()=>{const b=WD.people.boss;bubble(b,'거긴 신입은 안 돼요~ (웃음)',2600);},3600);}
+function petRadish(){face(V(RX,0,RZ));busyAnim('look',1.8);setTimeout(()=>{bubble(WD.radA,'(우우웅…)',1800);noise(.8,90,'lowpass',.35);WD.leafPulse=1.5;WD.mood=Math.min(1,WD.mood+.15);note('w_petrad');},500);}
 /* ---- milking, right there under the radish ---- */
 function startMilk(){if(!WD.suit||!WD.blown){bubble(WD.me,'위생복 입고 에어샤워부터…',1800);return;}const r=WD.myRoot;const me=WD.me;me.pos.set(RX+Math.cos(r.a)*1.32,0,RZ+Math.sin(r.a)*1.32);me.yaw=Math.atan2(RX-me.pos.x,RZ-me.pos.z);me.vel=0;
   play(me,'cin',{once:true,ts:1.6});setTimeout(()=>play(me,'cidle'),550);WD.milking={r,h:0,pl:[0,0],last:0,n:0,warm:0};WD.camYaw=me.yaw+Math.PI+.5;WD.camPitch=.25;
@@ -777,9 +826,15 @@ function worldUpdate(dt){const me=WD.me,now=performance.now();WD.t+=dt;WD.clk+=d
     w.next=(w.next||rnd(5,12))-dt;if(w.next<=0){w.next=rnd(10,20);if(Math.hypot(me.pos.x-w.pos.x,me.pos.z-w.pos.z)<6)bubble(w,pick(w.lines),2600);}
     if(Math.random()<dt*3&&Math.hypot(me.pos.x-w.pos.x,me.pos.z-w.pos.z)<7)noise(.05,1800,'bandpass',.03,0,4);
     r.lv=Math.min(.95,r.lv+dt*.004);if(r.lv>=.94)r.lv=.08;r.milk.position.y=.03+r.lv*.22;bubbleUpdate(w,dt);});
-  if(WD.leaves)WD.leaves.children.forEach(l=>{l.rotation.z=Math.sin(WD.t*.7+l.userData.ph)*.05;});
+  if(WD.leaves)WD.leaves.children.forEach(l=>{l.rotation.z=Math.sin(WD.t*.7+l.userData.ph)*(.05+(WD.leafPulse||0)*.06)+(WD.leafPulse>0?Math.sin(WD.t*12+l.userData.ph)*.03*WD.leafPulse:0);});
   if(WD.beltT)WD.beltT.offset.x-=dt*.5;if(WD.belt)WD.belt.forEach(b=>{b.position.x+=dt*.31;if(b.position.x>4.2)b.position.x-=13.64;});
-  bubbleUpdate(me,dt);story(dt);
+  bubbleUpdate(me,dt);story(dt);bubbleUpdate(WD.radA,dt);
+  if(!WD.busy&&!WD.milking&&me.vel>1.2)for(const pd of WD.puds){if(Math.hypot(me.pos.x-pd.position.x,me.pos.z-pd.position.z)<.4&&!(WD.slipT>0)){WD.slipT=3;G.shake=.4;noise(.15,1200,'bandpass',.3);busyAnim('cin',1.0,()=>{},{ts:2.2});bubble(me,me.vel>2.4?'미끄덩!! (무즙…)':'어이쿠, 미끄러워',1600);note('w_slip');}}WD.slipT=(WD.slipT||0)-dt;
+  if(!WD.tray_&&Math.hypot(me.pos.x+4,me.pos.z+.8)<.55){WD.tray_=1;noise(.25,900,'bandpass',.25);msg('🥾 철벅— 장화 소독');note('w_boot');}if(WD.tray_&&Math.hypot(me.pos.x+4,me.pos.z+.8)>1.2)WD.tray_=0;
+  {const A=WD.agv;if(A){const near=Math.hypot(me.pos.x-A.g.position.x,me.pos.z-A.g.position.z)<2.0;if(near){A.wait+=dt;if(A.wait>.2&&!A.beeped){A.beeped=1;tone(1200,1200,.1,.08,'square');tone(1200,1200,.1,.08,'square',.18);msg('🚚 삐빅— 무인 운반차 정지');}}else{A.beeped=0;A.wait=0;A.x+=A.dir*dt*.7;if(A.x>7||A.x<-8){A.dir*=-1;A.x=clamp(A.x,-8,7);}}A.g.position.x=A.x;A.g.rotation.y=A.dir>0?0:Math.PI;A.col.x=A.x;A.col.z=-14.2;WD.agvL.material.color.setHex(Math.sin(WD.t*8)>0?0xffd84a:0x553300);}}
+  WD.slapT=(WD.slapT||rnd(25,45))-dt;if(WD.slapT<=0&&WD.workers.length){WD.slapT=rnd(30,60);const w=pick(WD.workers);WD.leafPulse=1;if(Math.hypot(me.pos.x-w.pos.x,me.pos.z-w.pos.z)<9){setTimeout(()=>{noise(.1,2500,'highpass',.4);bubble(w,pick(['아야! (무청 따귀)','으… 오늘 두 번째','괜찮아요 익숙해요']),2000);},350);}}
+  if(WD.leafPulse>0)WD.leafPulse=Math.max(0,WD.leafPulse-dt);
+  if(WD.labL)WD.labL.intensity=2.5+Math.sin(WD.t*1.3)*1;if(WD.babies)WD.babies.forEach(b=>{b.position.y=1.42+Math.sin(WD.t*.8+b.userData.ph)*.03;b.rotation.y+=dt*.2;});
   if(WD.clk>=18*60&&!WD.sayOut){WD.sayOut=1;bubble(WD.people.boss,'다들 수고했어요~ 퇴근 카드 찍고 가요',3000);}
   // camera: orbit behind, kept inside whichever room you're in
   const tgtP=me.pos.clone().add(V(0,WD.milking?.9:1.45,0));const z=zoneOf(me.pos);let dist=WD.milking?2.1:WD.camDist*(z==='hall'?1.3:z==='lock'?.8:1);
