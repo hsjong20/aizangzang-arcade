@@ -566,17 +566,24 @@ async function buildWorld(pr){const sc=new THREE.Scene();WD.sc=sc;
   /* dog follows you */
   try{const dg=await loadGLB('shiba');const s=dg.scene;s.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(s,true);s.scale.setScalar(.46/((bb.max.y-bb.min.y)||1));s.traverse(c=>{if(c.isMesh){c.castShadow=true;c.frustumCulled=false;}});const r=new THREE.Group();r.add(s);sc.add(r);const mx=new THREE.AnimationMixer(s);const A=n=>dg.animations.find(a=>a.name.endsWith('|'+n))||dg.animations[0];
     WD.dog={root:r,mix:mx,pos:V(-1,0,5),yaw:0,cur:null,cn:'',play(n){if(this.cn===n)return;const a=mx.clipAction(A(n));a.reset().play();if(this.cur)this.cur.crossFadeTo(a,.25,false);this.cur=a;this.cn=n;}};WD.dog.play('Idle');}catch(e){console.warn('dog',e);}
-  WD.ready=true;}
+  WD.ready=true;addHerd();}
 function addCan(x,z,full){const o=WD.canSrc.clone(true);o.scale.setScalar(1.35);const g=new THREE.Group();g.add(o);g.position.set(x,0,z);WD.sc.add(g);
   if(full){const lid=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.025,20),std({color:0xd8dcdc,metalness:.8,roughness:.3}));lid.position.y=.39;g.add(lid);}
   const c={g,full,x,z};WD.cans.push(c);return c;}
-function mkCow(gl,i){const o=gl.scene;const g=new THREE.Group();g.add(o);o.scale.setScalar(.35);
+function mkCow(gl,i,opt={}){const o=gl.scene;const g=new THREE.Group();g.add(o);o.scale.setScalar(opt.calf?.2:.35*(opt.big||1));
   o.traverse(c=>{if(!c.isMesh)return;try{let gg=c.geometry.clone();gg.deleteAttribute('normal');if(gg.attributes.uv)gg.deleteAttribute('uv');gg=mergeVertices(gg,1e-4);gg.computeVertexNormals();c.geometry=gg;}catch(e){}c.geometry.computeBoundingBox();const SK=4.2/(c.geometry.boundingBox.getSize(V()).length()||1);c.castShadow=true;c.frustumCulled=false;const ms=Array.isArray(c.material)?c.material:[c.material];
-    const nm=ms.map(m=>{const n=m.clone();if(m.name==='Main'||m.name==='Main_Light'){n.color=new THREE.Color(1,1,1);n.map=null;holstein(n,SK*(1+i*.13));n.roughness=.85;}else if(m.name==='Muzzle')n.color=new THREE.Color(0xe7a39a);else if(m.name==='Hooves')n.color=new THREE.Color(0x3a3530);else if(m.name==='Horns')n.visible=false;return n;});c.material=nm.length===1?nm[0]:nm;});
+    const nm=ms.map(m=>{const n=m.clone();if(m.name==='Main'||m.name==='Main_Light'){n.color=new THREE.Color(1,1,1);n.map=null;holstein(n,SK*(1+(i%6)*.13)*(opt.calf?.8:1));n.roughness=.85;}else if(m.name==='Muzzle')n.color=new THREE.Color(0xe7a39a);else if(m.name==='Hooves')n.color=new THREE.Color(0x3a3530);else if(m.name==='Horns')n.visible=false;return n;});c.material=nm.length===1?nm[0]:nm;});
   const mix=new THREE.AnimationMixer(o);const A={};gl.animations.forEach(a=>A[a.name.split('|').pop()]=mix.clipAction(a));
-  const inBarn=i===0;const C={g,mix,A,cur:null,name:inBarn?'얼룩이':['점박이','흰둥이','까망이'][i-1],inBarn,pos:inBarn?V(-1.6,0,-8.6):V(rnd(8,16),0,rnd(-11,1)),yaw:rnd(0,6),state:'idle',t:rnd(1,5),tgt:null,milked:false,col:null};
+  const inBarn=i===0;const C={g,mix,A,cur:null,name:opt.name||(inBarn?'얼룩이':['점박이','흰둥이','까망이'][i-1]),calf:!!opt.calf,mom:opt.mom||null,yard:!!opt.yard,spd:opt.calf?.8:rnd(.45,.7),inBarn,pos:opt.pos||(inBarn?V(-1.6,0,-8.6):V(rnd(8,16),0,rnd(-11,1))),yaw:rnd(0,6),state:'idle',t:rnd(1,5),tgt:null,milked:false,col:null};
   C.play=n=>{const a=A[n];if(!a||C.cur===a)return;a.reset().play();if(C.cur)C.cur.crossFadeTo(a,.4,false);C.cur=a;C.cn=n;};C.play('Idle');if(inBarn)C.yaw=Math.PI/2;
-  C.col=circ(C.pos.x,C.pos.z,.75);WD.sc.add(g);return C;}
+  C.col=circ(C.pos.x,C.pos.z,opt.calf?.4:.75);WD.sc.add(g);return C;}
+// a bigger herd, loaded after the farm is ready so the start isn't slower
+async function addHerd(){try{const P0=WD.past;const nm=['누렁이','순덕이','복실이','덩치','꽃분이','우유왕'];
+  for(let k=0;k<6;k++){const gl=await loadGLB('cow');WD.cows.push(mkCow(gl,4+k,{name:nm[k],big:rnd(.92,1.1),pos:V(rnd(P0.x0+1.5,P0.x1-1.5),0,rnd(P0.z0+1.5,P0.z1-1.5))}));}
+  const moms=WD.cows.filter(c=>!c.inBarn&&!c.calf).slice(0,3);const cn=['송아지 콩이','송아지 깨비','송아지 뿌우'];
+  for(let k=0;k<moms.length;k++){const gl=await loadGLB('cow');const m=moms[k];WD.cows.push(mkCow(gl,10+k,{calf:1,mom:m,name:cn[k],pos:m.pos.clone().add(V(1,0,1))}));}
+  const yd=[['탈출이',V(-4,0,6)],['방랑이',V(3,0,8)]];for(let k=0;k<2;k++){const gl=await loadGLB('cow');WD.cows.push(mkCow(gl,13+k,{yard:1,name:yd[k][0],pos:yd[k][1]}));}
+}catch(e){console.warn('herd',e);}}
 /* ---- input: left half = joystick, right half = look ---- */
 const WIN={joy:null,look:null,jx:0,jy:0,run:false};
 function wDown(e){if(mode!=='world')return;e.preventDefault();ac();const left=e.clientX<innerWidth*.5;const t={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY};if(left&&!WIN.joy){WIN.joy=t;const j=$('joy');j.style.left=t.x0+'px';j.style.top=t.y0+'px';j.classList.add('on');}else if(!WIN.look)WIN.look=t;try{e.target.setPointerCapture(e.pointerId);}catch(x){}}
@@ -637,12 +644,19 @@ function worldUpdate(dt){const me=WD.me,now=performance.now();WD.t+=dt;
   bubbleUpdate(me,dt);
   // cows wander the pasture
   WD.cows.forEach(c=>{c.mix.update(dt);c.t-=dt;const P0=WD.past;
-    if(!c.inBarn){if(c.state==='idle'&&c.t<=0){const r=Math.random();if(r<.45){c.state='walk';c.tgt=V(rnd(P0.x0+1.5,P0.x1-1.5),0,rnd(P0.z0+1.5,P0.z1-1.5));c.play('Walk');}else if(r<.8){c.state='eat';c.t=rnd(5,10);c.play('Eating');}else{c.t=rnd(3,6);c.play('Idle');if(Math.random()<.4){const d=Math.hypot(me.pos.x-c.pos.x,me.pos.z-c.pos.z);if(d<16)moo(rnd(1.1,1.6),1,Math.max(.05,1-d/16));}}}
+    if(c.calf&&c.mom){const m=c.mom;const back=V(Math.sin(m.yaw+2.6)*1.3,0,Math.cos(m.yaw+2.6)*1.3);const d=m.pos.clone().add(back).sub(c.pos);d.y=0;const L=d.length();
+      if(c.state==='zoom'&&(c.t<=0||!c.tgt)){c.state='idle';c.t=1;}
+      if(c.state!=='zoom'){if(L>.5){const fast=L>3;c.yaw=Math.atan2(d.x,d.z)*1+0;const sp=fast?2.0:.8;c.pos.addScaledVector(d.normalize(),Math.min(L,sp*dt));c.play(fast?'Gallop':'Walk');}else{if(c.cn==='Walk'||c.cn==='Gallop')c.play(Math.random()<.5?'Eating':'Idle');}
+        if(Math.random()<dt*.02){c.state='zoom';c.t=rnd(2,3.5);c.tgt=V(rnd(P0.x0+1,P0.x1-1),0,rnd(P0.z0+1,P0.z1-1));c.play('Gallop');}}
+      else{const d2=c.tgt.clone().sub(c.pos);d2.y=0;if(d2.length()<.4)c.t=0;else{c.yaw=Math.atan2(d2.x,d2.z);c.pos.addScaledVector(d2.normalize(),2.2*dt);}}
+      c.pos.x=clamp(c.pos.x,P0.x0+.6,P0.x1-.6);c.pos.z=clamp(c.pos.z,P0.z0+.6,P0.z1-.6);}
+    else if(!c.inBarn){if(c.state==='idle'&&c.t<=0){const r=Math.random();if(r<.6){c.state='walk';c.tgt=c.yard?V(rnd(-6,5),0,rnd(-1,9)):V(rnd(P0.x0+1.5,P0.x1-1.5),0,rnd(P0.z0+1.5,P0.z1-1.5));c.play('Walk');if(c.yard&&Math.random()<.3)bubble(c,pick(['음머 (탈출 중)','(풀 찾는 중…)','음머어~?']),1800);}else if(r<.85){c.state='eat';c.t=rnd(4,8);c.play('Eating');}else{c.t=rnd(3,6);c.play('Idle');if(Math.random()<.4){const d=Math.hypot(me.pos.x-c.pos.x,me.pos.z-c.pos.z);if(d<16)moo(rnd(1.1,1.6),1,Math.max(.05,1-d/16));}}}
       else if(c.state==='eat'&&c.t<=0){c.state='idle';c.t=rnd(1,3);c.play('Idle');}
-      else if(c.state==='walk'){const d=c.tgt.clone().sub(c.pos);d.y=0;const L=d.length();if(L<.3){c.state='idle';c.t=rnd(2,5);c.play('Idle');}else{const ty=Math.atan2(d.x,d.z);let a=ty-c.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));c.yaw+=a*Math.min(1,dt*1.5);c.pos.x+=Math.sin(c.yaw)*dt*.55;c.pos.z+=Math.cos(c.yaw)*dt*.55;}}}
+      else if(c.state==='walk'){const d=c.tgt.clone().sub(c.pos);d.y=0;const L=d.length();if(L<.3){c.state='idle';c.t=rnd(2,5);c.play('Idle');}else{const ty=Math.atan2(d.x,d.z);let a=ty-c.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));c.yaw+=a*Math.min(1,dt*1.5);c.pos.x+=Math.sin(c.yaw)*dt*c.spd;c.pos.z+=Math.cos(c.yaw)*dt*c.spd;if(c.yard){c.col.x=1e9;const b=c.pos.clone();collide(c.pos,.6);if(b.distanceTo(c.pos)>.001&&Math.random()<dt*2){c.state='idle';c.t=rnd(1,3);c.play('Idle');}}}}}
     else{if(c.t<=0){c.t=rnd(6,12);c.play(Math.random()<.5?'Eating':'Idle');}}
     const pd=Math.hypot(me.pos.x-c.pos.x,me.pos.z-c.pos.z);if(pd<1.2&&c.state==='walk'){c.state='idle';c.t=2;c.play('Idle');}
     c.g.position.copy(c.pos);c.g.rotation.y=c.yaw-Math.PI/2;c.col.x=c.pos.x;c.col.z=c.pos.z;bubbleUpdate(c,dt);});
+  for(let i=0;i<WD.cows.length;i++)for(let j=i+1;j<WD.cows.length;j++){const a=WD.cows[i],b=WD.cows[j];if(a.inBarn||b.inBarn)continue;const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,dd=Math.hypot(dx,dz),mn=(a.calf||b.calf)?.7:1.5;if(dd>0&&dd<mn&&!(a.mom===b||b.mom===a)){const k=(mn-dd)/2/dd;a.pos.x-=dx*k;a.pos.z-=dz*k;b.pos.x+=dx*k;b.pos.z+=dz*k;}}
   // dog trots after you
   const D=WD.dog;if(D){D.mix.update(dt);const tgt=me.pos.clone().add(V(Math.sin(me.yaw+2.2)*1.1,0,Math.cos(me.yaw+2.2)*1.1));const d=tgt.sub(D.pos);d.y=0;const L=d.length();if(L>.4){const s=Math.min(L*1.6,me.vel>2?4.4:1.8);D.pos.addScaledVector(d.normalize(),s*dt);D.yaw=Math.atan2(d.x,d.z);D.play(s>2.5?'Gallop':'Walk');}else if(D.cn==='Walk'||D.cn==='Gallop')D.play('Idle');collide(D.pos,.2);D.root.position.copy(D.pos);D.root.rotation.y=D.yaw;bubbleUpdate(D,dt);}
   // camera: orbit behind, pulled in when a wall is in the way of the barn
