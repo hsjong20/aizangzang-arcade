@@ -681,7 +681,7 @@ function wUp(e){for(const k of ['joy','look'])if(WIN[k]&&WIN[k].id===e.pointerId
 /* ---- interactions ---- */
 function nearest(){const me=WD.me.pos;let best=null,bd=1e9;const cand=[];
   WD.cans.forEach(c=>{if(c!==WD.carry)cand.push({k:'can',o:c,p:c.g.position,r:c.full?1.2:.75});});
-  cand.push({k:'guard',o:WD.people.guard,p:WD.people.guard.pos,r:2.0});cand.push({k:'suit',p:V(WD.suitSpot.x,0,WD.suitSpot.z),r:1.4});cand.push({k:'clock',p:V(WD.clockSpot.x,0,WD.clockSpot.z),r:.9});
+  cand.push({k:'guard',o:WD.people.guard,p:WD.people.guard.pos,r:2.0});cand.push({k:'suit',p:V(WD.suitSpot.x,0,WD.suitSpot.z),r:1.4});if(!WD.blown)cand.push({k:'booth',p:V(WD.booth.x,0,-.9),r:1.5});cand.push({k:'clock',p:V(WD.clockSpot.x,0,WD.clockSpot.z),r:.9});
   const mr=WD.myRoot;cand.push({k:'root',o:mr,p:V(RX+Math.cos(mr.a)*1.5,0,RZ+Math.sin(mr.a)*1.5),r:1.0});cand.push({k:'tank',p:V(WD.tank.x,0,WD.tank.z),r:1.4});cand.push({k:'qc',p:V(WD.qc.x,0,WD.qc.z),r:1.2});
   cand.push({k:'talk',o:WD.people.boss,p:WD.people.boss.pos,r:1.6});WD.workers.forEach(w=>cand.push({k:'talk',o:w,p:w.pos,r:1.5}));
   cand.forEach(c=>{const d=Math.hypot(c.p.x-me.x,c.p.z-me.z);if(d<c.r&&d<bd){bd=d;best=c;}});return best;}
@@ -689,6 +689,7 @@ function wActs(){const n=WD.busy||WD.milking?null:nearest(),A=[];const car=WD.ca
   if(n&&n.k==='root'&&!car)A.push(['🥛 3번 뿌리 젖 짜기',()=>goMilk(WD.myRoot)]);
   if(n){if(n.k==='guard'){if(!WD.badge)A.push(['🪪 사원증 받기',getBadge]);else A.push(['💬 경비 아저씨',()=>talk(n.o)]);}
     if(n.k==='suit'){if(!WD.suit)A.push(['👕 위생복 갈아입기',suitUp]);else A.push(['👕 위생복 착용 완료',null]);}
+    if(n.k==='booth'){if(WD.suit)A.push(['🚪 에어샤워 들어가기',()=>{WD.boothIn[0]=WD.boothIn[2]=99;WD.bdIn.visible=false;airShower();}]);else A.push(['👕 위생복부터 입어야 해요',null]);}
     if(n.k==='clock'){if(!WD.inCard)A.push(['🕘 출근 카드 찍기',()=>punch(true)]);else if(!WD.outCard)A.push(['🕔 퇴근 카드 찍기',()=>punch(false)]);}
 
     if(n.k==='can'&&!car)A.push([n.o.full?'💪 우유통 들기':'🫙 빈 통',n.o.full?()=>pickCan(n.o):null]);
