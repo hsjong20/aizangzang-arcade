@@ -824,7 +824,7 @@ function fDown(e){const F=WD.focus;if(!F)return false;const h=focusHit(e.clientX
 function fMove(e){const F=WD.focus;if(!F||!F.ptr||F.ptr.id!==e.pointerId)return;F.ptr.x=e.clientX;F.ptr.y=e.clientY;}
 function fUp(e){const F=WD.focus;if(!F||!F.ptr||F.ptr.id!==e.pointerId)return;F.held=false;F.ptr=null;if(F.stop){F.stop();F.stop=null;}if(F.verb==='sq'&&F.sq>.15){release(F);F.sq*=.5;}}
 const DROP=[];function pour(p,col,n,spd=1,spread=.4){for(let i=0;i<n;i++){let d=DROP.find(d=>!d.m.visible);if(!d){d={m:new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshStandardMaterial({roughness:.2})),v:V()};WD.sc.add(d.m);DROP.push(d);}
-  d.m.material.color.set(col);d.m.visible=true;d.m.position.copy(p).add(V(rnd(-.02,.02),rnd(-.02,.02),rnd(-.02,.02)));d.v.set(rnd(-spread,spread)*spd,rnd(-.6,.5)*spd,rnd(-spread,spread)*spd);}}
+  d.m.material=dropMat(col);d.m.visible=true;d.m.position.copy(p).add(V(rnd(-.02,.02),rnd(-.02,.02),rnd(-.02,.02)));d.v.set(rnd(-spread,spread)*spd,rnd(-.6,.5)*spd,rnd(-spread,spread)*spd);}}
 // letting go after a squeeze: the object springs back and whatever it holds comes out
 function release(F){const t=F.t,k=F.sq;t.sqN++;const first=t.sqN===1;const r=t.sq(k,first)||{};if(r.col)pour(F.hitP||t.c().add(V(0,.1,0)),r.col,Math.round(8+k*22),r.spd||1);if(r.say)bubble(r.who||WD.me,r.say,2200);
   note('sq_'+t.id);MP.myBub={t:r.say||'(꾹—)',ts:Date.now()};if(navigator.vibrate)try{navigator.vibrate(18);}catch(e){}}
@@ -832,12 +832,27 @@ function focusUpdate(dt){const F=WD.focus;if(!F)return;const t=F.t,me=WD.me;cons
   // camera: in close, a little above, looking at the thing
   const away=V(me.pos.x-c.x,0,me.pos.z-c.z);if(away.lengthSq()<1e-4)away.set(0,0,1);away.normalize();const d=t.fd||.9;const cp=c.clone().addScaledVector(away,d).add(V(0,d*.45,0));cam.position.lerp(cp,Math.min(1,dt*6));cam.lookAt(c);
   if(F.verb==='sq'&&t.sq){if(F.held){F.sq=Math.min(1,F.sq+dt*1.6);F.hitP=F.hit?F.hit.point:c;if(F.sq>.2&&Math.random()<dt*8)noise(.05,300+F.sq*500,'lowpass',.06,0,2);}else if(!F.held)F.sq=Math.max(0,F.sq-dt*5);const s=F.sq;if(t.obj&&t.base){const b=t.base;t.obj.scale.set(b.x*(1+.22*s),b.y*(1-.32*s),b.z*(1+.22*s));}$('fHint').textContent=F.held?(s>.85?'꽉!! 이제 떼기':`꾹… ${Math.round(s*100)}%`):'꾹 누르고 있다가 떼기';}
-  if(F.verb==='wa'&&t.wa&&F.held&&F.ptr){const h=focusHit(F.ptr.x,F.ptr.y);if(h){F.spray=.08;const ws=V();cam.getWorldPosition(ws);ws.add(V(0,-.25,0));for(let i=0;i<2;i++){let dd=DROP.find(d=>!d.m.visible);if(!dd){dd={m:new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshStandardMaterial({roughness:.2})),v:V()};WD.sc.add(dd.m);DROP.push(dd);}dd.m.material.color.set(0xbfe6ff);dd.m.visible=true;dd.m.position.copy(ws);dd.v.copy(h.point).sub(ws).multiplyScalar(4).add(V(rnd(-.2,.2),rnd(-.1,.2),rnd(-.2,.2)));}
+  if(F.verb==='wa'&&t.wa&&F.held&&F.ptr){const h=focusHit(F.ptr.x,F.ptr.y);if(h){F.spray=.08;const ws=V(.16,-.2,-.3).applyMatrix4(cam.matrixWorld);jet('focus',ws,h.point,0xd6f0ff,dt,.7);if(!WD.fHiss)WD.fHiss=loopNoise(3000,'bandpass',.16,.6);WD.fHissT=WD.t;
       const D=t.dirt&&t.dirt();if(D&&!D.done&&h.uv&&(D.ms.includes(h.object)||D.ms.includes(h.object.parent)||D.ms.some(m=>m.parent===h.object))){const g=D.c.getContext('2d');g.globalCompositeOperation='destination-out';const x=h.uv.x*256,y=(1-h.uv.y)*256,r=(t.brush||18)*2.2;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.95)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.globalCompositeOperation='source-over';D.tx.needsUpdate=true;
         F.acc=(F.acc||0)+dt;if(F.acc>.35){F.acc=0;D.left=alphaSum(D.c)/D.base;$('fHint').textContent=`씻는 중… ${Math.round((1-D.left)*100)}%`;if(D.left<.07){D.done=true;D.ms.forEach(m=>m.visible=false);tone(1320,1760,.25,.12,'triangle');sparkle(h.point);t.waN++;note('wa_'+t.id);const r=t.wa(true)||{};loreWash(t);if(r.say)bubble(r.who||WD.me,r.say,2400);MP.myBub={t:r.say||'✨',ts:Date.now()};D.again=WD.t+150;}}}
       else if(!D){F.acc=(F.acc||0)+dt;if(F.acc>.9){F.acc=0;t.waN++;const r=t.wa(false)||{};if(r.say)bubble(r.who||WD.me,r.say,2000);note('wa_'+t.id);}}}}}
-function sparkle(p){for(let i=0;i<14;i++){let d=DROP.find(d=>!d.m.visible);if(!d){d={m:new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshStandardMaterial({roughness:.2})),v:V()};WD.sc.add(d.m);DROP.push(d);}d.m.material.color.set(0xfff6a8);d.m.visible=true;d.m.position.copy(p);d.v.set(rnd(-1,1),rnd(.5,1.6),rnd(-1,1));}}
-function dropsUpdate(dt){DROP.forEach(d=>{if(!d.m.visible)return;d.v.y-=9.8*dt;d.m.position.addScaledVector(d.v,dt);if(d.m.position.y<.01)d.m.visible=false;});
+function sparkle(p){for(let i=0;i<14;i++){let d=DROP.find(d=>!d.m.visible);if(!d){d={m:new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshStandardMaterial({roughness:.2})),v:V()};WD.sc.add(d.m);DROP.push(d);}d.m.material=dropMat(0xfff6a8);d.m.visible=true;d.m.position.copy(p);d.v.set(rnd(-1,1),rnd(.5,1.6),rnd(-1,1));}}
+
+/* ---- a visible water jet: a streaked cone from nozzle to target, droplets along it, splash + mist where it lands ---- */
+const JETS=new Map();const DROPM=new Map();const dropMat=c=>{if(!DROPM.has(c))DROPM.set(c,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9}));return DROPM.get(c);};
+const jetTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=256;const g=c.getContext('2d');g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,0,64,256);for(let i=0;i<90;i++){g.fillStyle=`rgba(255,255,255,${rnd(.4,1)})`;g.fillRect(rnd(0,64),rnd(0,256),rnd(1,3),rnd(10,40));}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;})();
+const mistTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.4,'rgba(235,248,255,.45)');gr.addColorStop(1,'rgba(235,248,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();
+const DROPG=new THREE.SphereGeometry(.011,8,6);function drop1(pos,vel,col,sz=1){let d=DROP.find(d=>!d.m.visible);if(!d){d={m:new THREE.Mesh(DROPG,dropMat(col)),v:V()};WD.sc.add(d.m);DROP.push(d);}d.m.material=dropMat(col);d.m.scale.setScalar(sz);d.m.visible=true;d.m.position.copy(pos);d.v.copy(vel);}
+function jet(key,from,to,col,dt,thick=1){let J=JETS.get(key);if(!J){const m=new THREE.MeshBasicMaterial({color:col,map:jetTex,transparent:true,opacity:.9,depthWrite:false,side:THREE.DoubleSide});const g=new THREE.CylinderGeometry(1,1,1,12,1,true);g.translate(0,.5,0);g.rotateX(Math.PI/2);
+    const cone=new THREE.Mesh(g,m);const core=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,depthWrite:false}));const mist=new THREE.Sprite(new THREE.SpriteMaterial({map:mistTex,color:col,transparent:true,depthWrite:false,opacity:.8}));
+    WD.sc.add(cone,core,mist);J={cone,core,mist,t:0};JETS.set(key,J);}
+  J.seen=WD.t;J.t+=dt;const L=from.distanceTo(to);[J.cone,J.core].forEach((m,i)=>{m.visible=true;m.position.copy(from);m.lookAt(to);const w=(i?.006:.014)*thick;m.scale.set(w+L*.007*thick*(i?.3:1),w+L*.007*thick*(i?.3:1),L);});
+  J.cone.material.color.set(col);jetTex.offset.y=-J.t*6;J.cone.material.map.repeat.set(1,Math.max(1,L*2));
+  J.mist.visible=true;J.mist.position.copy(to);const ms=(.22+.1*Math.sin(J.t*40))*thick*(.6+L*.15);J.mist.scale.set(ms,ms,ms);J.mist.material.color.set(col);
+  const dir=to.clone().sub(from).normalize();for(let i=0;i<3;i++){const p=from.clone().lerp(to,rnd(.35,.95));drop1(p,dir.clone().multiplyScalar(rnd(5,9)).add(V(rnd(-.4,.4),rnd(-.2,.5),rnd(-.4,.4))),col,rnd(.6,1.1)*thick);}
+  for(let i=0;i<4;i++){const out=dir.clone().multiplyScalar(-rnd(.5,1.5)).add(V(rnd(-1.2,1.2),rnd(.8,2.2),rnd(-1.2,1.2)));drop1(to.clone().addScaledVector(dir,-.03),out,col,rnd(.6,1.1));}}
+function jetsTick(){if(WD.fHiss&&WD.t-(WD.fHissT||0)>.08){WD.fHiss();WD.fHiss=null;}JETS.forEach(J=>{if(WD.t-J.seen>.06){J.cone.visible=J.core.visible=J.mist.visible=false;}});}
+function dropsUpdate(dt){jetsTick();DROP.forEach(d=>{if(!d.m.visible)return;d.v.y-=9.8*dt;d.m.position.addScaledVector(d.v,dt);if(d.m.position.y<.01||d.m.position.y>6)d.m.visible=false;});
   TCH.forEach(t=>{const D=t.dirt&&t.dirt();if(D&&D.done&&D.again&&WD.t>D.again){D.again=0;reDirt(D);}});}
 /* ---- the things ---- */
 function buildTouchables(){const sc=WD.sc;
@@ -901,8 +916,7 @@ function dropMu(){const H=WD.handMu;if(!H)return;H.m.parent.remove(H.m);WD.handM
 // cleaning where the water lands, shared by the close-up and the always-on spray
 function washAt(t,D,h,k=1){const g=D.c.getContext('2d');g.globalCompositeOperation='destination-out';const x=h.uv.x*256,y=(1-h.uv.y)*256,r=(t.brush||18)*2.2*k;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(0,0,0,.9)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.globalCompositeOperation='source-over';D.tx.needsUpdate=true;
   D.acc=(D.acc||0)+1;if(D.acc>8){D.acc=0;D.left=alphaSum(D.c)/D.base;if(D.left<.07){D.done=true;D.ms.forEach(m=>m.visible=false);tone(1320,1760,.25,.12,'triangle');sparkle(h.point);t.waN++;note('wa_'+t.id);const r=t.wa(true)||{};loreWash(t);if(r.say)bubble(r.who||WD.me,r.say,2400);MP.myBub={t:r.say||'✨',ts:Date.now()};D.again=WD.t+150;}}return D.left;}
-function sprayDrops(from,to,col,n,spd=8){const d0=to.clone().sub(from);const L=d0.length();d0.normalize();for(let i=0;i<n;i++){let d=DROP.find(d=>!d.m.visible);if(!d){d={m:new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),new THREE.MeshStandardMaterial({roughness:.2})),v:V()};WD.sc.add(d.m);DROP.push(d);}
-  d.m.material.color.set(col);d.m.visible=true;d.m.position.copy(from).addScaledVector(d0,rnd(0,.05));const tt=L/spd;d.v.copy(d0).multiplyScalar(spd).add(V(rnd(-.15,.15),4.9*tt+rnd(-.1,.1),rnd(-.15,.15)));}}
+function sprayDrops(from,to,col,n,spd=8){const d0=to.clone().sub(from);const L=d0.length();d0.normalize();for(let i=0;i<n;i++){const tt=L/spd;drop1(from.clone().addScaledVector(d0,rnd(0,.05)),d0.clone().multiplyScalar(spd).add(V(rnd(-.15,.15),4.9*tt+rnd(-.1,.1),rnd(-.15,.15))),col);}}
 function wetSpot(p,col){if(TOOL.pud.length>40){const o=TOOL.pud.shift();WD.sc.remove(o);}const m=new THREE.Mesh(new THREE.CircleGeometry(rnd(.12,.25),14),new THREE.MeshStandardMaterial({color:col,roughness:.05,transparent:true,opacity:.6,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(p.x,.015+Math.random()*.003,p.z);WD.sc.add(m);TOOL.pud.push(m);}
 function aimTargets(){const L=[];TCH.forEach(t=>{const D=t.dirt&&t.dirt();if(D&&!D.done)L.push(...D.ms);});L.push(WD.radBody);Object.values(WD.people).forEach(p=>L.push(p.o));WD.workers.forEach(p=>L.push(p.o));for(const R of MP.peers.values())if(R.P&&R.P.root.visible)L.push(R.P.o);return L;}
 function personOf(o){const all=[...Object.values(WD.people),...WD.workers];for(const P of all){let x=o;while(x){if(x===P.o)return P;x=x.parent;}}return null;}
@@ -914,7 +928,7 @@ function toolUpdate(dt){const me=WD.me;const milkOn=TOOL.sq&&WD.handMu&&WD.handM
   // face the aim, right arm points at it
   const ty=Math.atan2(hp.x-me.pos.x,hp.z-me.pos.z);let a=ty-me.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));me.yaw+=a*Math.min(1,dt*10);me.root.rotation.y=me.yaw;me.root.updateMatrixWorld(true);
   const B=me.B,sh=wp(B.Bip01_R_UpperArm);ik2(B.Bip01_R_UpperArm,B.Bip01_R_Forearm,B.Bip01_R_Hand,sh.clone().addScaledVector(hp.clone().sub(sh).normalize(),.55),sh.clone().add(V(0,-.6,0)));
-  const hand=wp(B.Bip01_R_Hand);const col=milkOn?0xfbf8f0:0xbfe6ff;sprayDrops(hand,hp,col,milkOn?2:3,milkOn?6:9);
+  const hand=wp(B.Bip01_R_Hand);const col=milkOn?0xfbf8f0:0xbfe6ff;if(milkOn)sprayDrops(hand,hp,col,2,6);else jet('me',hand,hp,col,dt,1);
   TOOL.acc+=dt;if(TOOL.acc<.09)return;TOOL.acc=0;
   if(h){const D=TCH.map(t=>[t,t.dirt&&t.dirt()]).find(([t,D])=>D&&D.ms.includes(h.object));
     if(D&&!milkOn&&h.uv&&!D[1].done){washAt(D[0],D[1],h,1.2);return;}
@@ -923,7 +937,7 @@ function toolUpdate(dt){const me=WD.me;const milkOn=TOOL.sq&&WD.handMu&&WD.handM
     if(h.object===WD.radBody||h.object.parent===WD.radBody){if(WD.t>(TOOL.radT||0)){TOOL.radT=WD.t+4;WD.leafPulse=1.2;noise(.6,90,'lowpass',.3);bubble(WD.radA,milkOn?'(우웅…?) 자기 우유를 맞았다':'(우우웅~ 시원해 하는 것 같다)',2000);note(milkOn?'t_milkmu':'t_waterMu');}return;}}
   if(hp.y<.05&&Math.random()<.5)wetSpot(hp,milkOn?0xfbf8f0:0xa9d2ee);}
 function remoteTool(R,dt){const g=R.g;if(!g.w||!R.P.root.visible)return;const P=R.P;P.root.updateMatrixWorld(true);const B=P.B;const f=V(Math.sin(P.yaw),0,Math.cos(P.yaw));const sh=wp(B.Bip01_R_UpperArm);const tgt=P.pos.clone().addScaledVector(f,4).add(V(0,.4,0));
-  ik2(B.Bip01_R_UpperArm,B.Bip01_R_Forearm,B.Bip01_R_Hand,sh.clone().addScaledVector(tgt.clone().sub(sh).normalize(),.55),sh.clone().add(V(0,-.6,0)));sprayDrops(wp(B.Bip01_R_Hand),tgt,g.w===2?0xfbf8f0:0xbfe6ff,2,8);}
+  ik2(B.Bip01_R_UpperArm,B.Bip01_R_Forearm,B.Bip01_R_Hand,sh.clone().addScaledVector(tgt.clone().sub(sh).normalize(),.55),sh.clone().add(V(0,-.6,0)));if(g.w===2)sprayDrops(wp(B.Bip01_R_Hand),tgt,0xfbf8f0,2,8);else jet(P,wp(B.Bip01_R_Hand),tgt,0xbfe6ff,1/60,1);}
 
 /* ===================== 같이 출근: multiplayer over a public MQTT relay ===================== */
 const MP={mq:null,id:Math.random().toString(36).slice(2,10),peers:new Map(),nick:'',t:0,n:1,myBub:null,f:null};
@@ -1128,6 +1142,6 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000)*(window.__ts||1);last=
     READY=true;$('loadTxt').textContent='공장 가동 준비 중…';await loadClips();pr();await buildWorld(pr);$('loadBox').hidden=true;$('startBtn').disabled=false;showBest();window.__ok=1;}
   catch(e){$('loadTxt').textContent='불러오지 못했어요: '+e.message;console.error(e);}})();
 requestAnimationFrame(loop);
-window.__g={get hands(){return hands;},get teats(){return teats;},fire,get G(){return G;},WD,TCH,showLore,loreN,LSEEN,startFocus,endFocus,setVerb,MP,story,airShower,getBadge,suitUp,WIN,enterWorld,backToWorld,goMilk,KEY,get dog(){return dog;},landFly,restPos,showDone,THREE,cowG:()=>cowG,G,cow,BK,hands,teats,doAct,kick,poop,tailSwish,spawnFly,get mode(){return mode;},cam,V,get puddleL(){return puddleL;},set puddleL(v){puddleL=v;}};
+window.__g={startFocus,get hands(){return hands;},get teats(){return teats;},fire,get G(){return G;},WD,TCH,showLore,loreN,LSEEN,startFocus,endFocus,setVerb,MP,story,airShower,getBadge,suitUp,WIN,enterWorld,backToWorld,goMilk,KEY,get dog(){return dog;},landFly,restPos,showDone,THREE,cowG:()=>cowG,G,cow,BK,hands,teats,doAct,kick,poop,tailSwish,spawnFly,get mode(){return mode;},cam,V,get puddleL(){return puddleL;},set puddleL(v){puddleL=v;}};
 </script>
 </body></html>
